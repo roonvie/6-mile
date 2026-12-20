@@ -21,6 +21,9 @@ import org.json.JSONObject;
 
 import java.io.BufferedInputStream;
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.util.HashMap;
@@ -139,19 +142,72 @@ public class MainActivity extends Activity {
                     data = readAll(in);
                 }
             }
-            String b64 = Base64.encodeToString(data, Base64.NO_WRAP);
-            js("window.__nx='';");
-            final int step = 300000;
-            for (int i = 0; i < b64.length(); i += step) {
-                js("window.__nx+='" + b64.substring(i, Math.min(b64.length(), i + step)) + "';");
-            }
-            js("window.onNativeExport(" + JSONObject.quote(name) + ");");
+            // Keep a private copy so the activities are still here after the app restarts.
+            saveCopy(data);
+            sendToJs(name, data, false);
         } catch (Throwable t) {
             js("window.onNativeError&&window.onNativeError('read');");
         }
     }
 
+
+    private File savedFile() {
+        return new File(getFilesDir(), "activities.csv");
+    }
+
+    /** Writes through a temp file so a failed write never destroys the previous copy. */
+    private void saveCopy(byte[] data) {
+        try {
+            File tmp = new File(getFilesDir(), "activities.csv.tmp");
+            try (FileOutputStream os = new FileOutputStream(tmp)) {
+                os.write(data);
+                os.getFD().sync();
+            }
+            File dst = savedFile();
+            if (dst.exists() && !dst.delete()) return;
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(dst);
+        } catch (Throwable ignored) { }
+    }
+
+    private void sendToJs(String name, byte[] data, boolean fromSaved) {
+        String b64 = Base64.encodeToString(data, Base64.NO_WRAP);
+        js("window.__nx='';");
+        final int step = 300000;
+        for (int i = 0; i < b64.length(); i += step) {
+            js("window.__nx+='" + b64.substring(i, Math.min(b64.length(), i + step)) + "';");
+        }
+        js("window.onNativeExport(" + JSONObject.quote(name) + "," + fromSaved + ");");
+    }
+
+    private void loadSavedCopy() {
+        try (InputStream in = new FileInputStream(savedFile())) {
+            byte[] data = readAll(in);
+            if (data.length == 0) throw new Exception("empty");
+            sendToJs("activities.csv", data, true);
+        } catch (Throwable t) {
+            js("window.onNativeError&&window.onNativeError('nosaved');");
+        }
+    }
+
     private class Bridge {
+        @JavascriptInterface
+        public boolean hasSaved() {
+            File f = savedFile();
+            return f.exists() && f.length() > 0;
+        }
+
+        @JavascriptInterface
+        public void loadSaved() {
+            new Thread(MainActivity.this::loadSavedCopy).start();
+        }
+
+        @JavascriptInterface
+        public void clearSaved() {
+            //noinspection ResultOfMethodCallIgnored
+            savedFile().delete();
+        }
+
         @JavascriptInterface
         public void pickExport() {
             runOnUiThread(() -> {
