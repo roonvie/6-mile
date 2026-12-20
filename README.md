@@ -11,29 +11,37 @@
 
 <p align="center">
   <img alt="Android 10 and up" src="https://img.shields.io/badge/Android-10%2B-2338F2?style=flat-square">
-  <img alt="No internet permission" src="https://img.shields.io/badge/internet%20permission-none-FF5A36?style=flat-square">
-  <img alt="Plain HTML, CSS and JavaScript inside a WebView" src="https://img.shields.io/badge/built%20with-WebView%20%2B%20Canvas-0E1330?style=flat-square">
+  <img alt="No internet permission" src="https://img.shields.io/badge/internet%20permission-none-0D1538?style=flat-square">
+  <img alt="Plain HTML, CSS and JavaScript inside a WebView" src="https://img.shields.io/badge/built%20with-WebView%20%2B%20Canvas-0D1538?style=flat-square">
 </p>
 
 <p align="center">
-  <img src="docs/slides.png" alt="Six example story slides: cover, distance, sports, longest streak, weekday rhythm, final times" />
+  <img src="docs/slides.png" alt="Six example story slides: front page, days active, distance, longest streak, persona and summary card" />
 </p>
 
 <sub>Slides above use generated example data, not a real athlete.</sub>
 
 ## What it makes
 
-Nine 1080 by 1920 slides for a year, and the same set for any single month:
+A front page that says Yearly Activity Wrapped, then up to seventeen 1080 by 1920 slides, and the same set for any single month. Slides only appear when your export has the data for them:
 
-- A cover with the days you moved, plus distance and hours
-- Total distance, shown in marathons
+- A front page with your year, activities, distance and hours
+- Days you showed up, as track lanes
+- Total distance, shown as a winding road marked in marathons
 - Total time, shown in full days
 - Your sports ranked by time
-- Your longest streak and a day by day grid
+- Your five longest efforts
 - Your biggest month, or a comparison with the month before
-- The weekday and the hour you move most
-- Your longest activity, biggest climb and biggest day
-- A final times sheet
+- Your longest streak on a calendar
+- The hour and weekday you move most
+- A fitness and fatigue curve, estimated from your activity load
+- Relative Effort totals and your toughest efforts
+- Heart rate zones, estimated from average heart rate
+- Climbing, measured in Everests
+- Highlights: longest, fastest, biggest day
+- Your most used gear
+- A persona, like Dawn Patroller or Streak Machine
+- A summary card to post on its own
 
 Open any slide to **save** it to your photos or **share** it straight to Instagram.
 
@@ -48,7 +56,7 @@ Open any slide to **save** it to your photos or **share** it straight to Instagr
 3. Open 6 Mile, tap **Load my Strava export** and pick the zip. `activities.csv` works too.
 4. Choose a year or month, open a slide, then tap **Save** or **Share to Instagram**.
 
-Works with a free Strava account. Nothing is uploaded: the app has no internet permission and reads the file on the phone.
+Works with a free Strava account. Nothing is uploaded: the app has no internet permission and reads the file on the phone. The app keeps a private copy of your activities, so they are still there next time you open it. Load a new export to replace them, or tap **Clear saved data**.
 
 ## Install
 
@@ -65,7 +73,7 @@ The APK is signed with the debug key stored in `app/debug.keystore`, so new buil
 | Part | What it does |
 | --- | --- |
 | `app/src/main/assets/www/index.html` | The whole interface, the Strava export parser, the statistics and the slide drawing on a canvas |
-| `app/src/main/java/app/sixmile/MainActivity.java` | A WebView that picks the export file, reads `activities.csv` out of the zip, and saves or shares images |
+| `app/src/main/java/app/sixmile/MainActivity.java` | A WebView that picks the export file, reads `activities.csv` out of the zip, keeps a private copy, and saves or shares images |
 | `.github/workflows/build.yml` | Builds the APK and attaches it to a release |
 
 Slide fonts (Big Shoulders Display, DM Mono, Archivo) are bundled, so the app works offline.
@@ -74,8 +82,11 @@ Slide fonts (Big Shoulders Display, DM Mono, Archivo) are bundled, so the app wo
 
 Open the folder in Android Studio and run the `app` configuration, or run `gradle assembleDebug` with JDK 17 and the Android SDK 34.
 
+## Design
+
+Every slide uses one palette in roughly a 60, 30, 10 split: deep ink navy for the background, cobalt tints for glass cards and bars, and sun yellow as the only accent, kept to the one number or bar that matters.
+
 ## Ideas
 
-- Fitness and fatigue curve from activity load
-- Heart rate zones from the activity files in the archive
 - Fastest 5K and 10K from the recorded routes
+- Weekly goals and a progress slide
