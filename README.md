@@ -26,14 +26,14 @@
 A front page that says Yearly Activity Wrapped, then up to seventeen 1080 by 1920 slides, and the same set for any single month. Slides only appear when your export has the data for them:
 
 - A front page with your year, activities, distance and hours
-- Days you showed up, as track lanes
-- Total distance, shown as a winding road marked in marathons
+- Days you showed up, as a grid of the whole year
+- Total distance, shown as a road marked in marathons
 - Total time, shown in full days
 - Your sports ranked by time
 - Your five longest efforts
 - Your biggest month, or a comparison with the month before
-- Your longest streak on a calendar
-- The hour and weekday you move most
+- Your longest streak, day by day
+- The hour and weekday you move most, with the hours of the day as a histogram
 - A fitness and fatigue curve, estimated from your activity load
 - Relative Effort totals and your toughest efforts
 - Heart rate zones, estimated from average heart rate
@@ -76,7 +76,7 @@ The APK is signed with the debug key stored in `app/debug.keystore`, so new buil
 | `app/src/main/java/app/sixmile/MainActivity.java` | A WebView that picks the export file, reads `activities.csv` out of the zip, keeps a private copy, and saves or shares images |
 | `.github/workflows/build.yml` | Builds the APK and attaches it to a release |
 
-Slide fonts (Big Shoulders Display, DM Mono, Archivo) are bundled, so the app works offline.
+The slide font (Newsreader) is bundled, so the app works offline.
 
 ## Build it yourself
 
@@ -84,7 +84,9 @@ Open the folder in Android Studio and run the `app` configuration, or run `gradl
 
 ## Design
 
-Every slide uses one palette in roughly a 60, 30, 10 split: deep ink navy for the background, cobalt tints for glass cards and bars, and sun yellow as the only accent, kept to the one number or bar that matters.
+Flat colour and one serif typeface (Newsreader). Each slide has the same layout on one centre axis: a short line, one big figure, a short line, then a single chart or table underneath. No gradients, glow or glass on the slides, and cards are only used where they hold something.
+
+Colour is split across the deck in roughly a 60, 30, 10 ratio: ink navy fields for most slides, cobalt for some, a light paper field for the summary, with sun yellow as the only accent on the one figure or bar that matters.
 
 ## Ideas
 
