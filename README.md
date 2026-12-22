@@ -76,7 +76,7 @@ The APK is signed with the debug key stored in `app/debug.keystore`, so new buil
 | `app/src/main/java/app/sixmile/MainActivity.java` | A WebView that picks the export file, reads `activities.csv` out of the zip, keeps a private copy, and saves or shares images |
 | `.github/workflows/build.yml` | Builds the APK and attaches it to a release |
 
-The slide font (Newsreader) is bundled, so the app works offline.
+The fonts (Hanken Grotesk and Schibsted Grotesk) are bundled, so the app works offline.
 
 ## Build it yourself
 
@@ -84,9 +84,19 @@ Open the folder in Android Studio and run the `app` configuration, or run `gradl
 
 ## Design
 
-Flat colour and one serif typeface (Newsreader). Each slide has the same layout on one centre axis: a short line, one big figure, a short line, then a single chart or table underneath. No gradients, glow or glass on the slides, and cards are only used where they hold something.
+Flat colour and two grotesque typefaces: Schibsted Grotesk for figures and headlines, Hanken Grotesk for everything smaller. Apple's own typeface can't be bundled, so these are the closest open ones that aren't Inter.
 
-Colour is split across the deck in roughly a 60, 30, 10 ratio: ink navy fields for most slides, cobalt for some, a light paper field for the summary, with sun yellow as the only accent on the one figure or bar that matters.
+Every slide is one colour world (cobalt, navy, teal, ember or crimson, with a light paper slide at the end) and every slide has the same three parts: one big figure, one line saying what it is, one line of context. Text sits on one left edge. The art is made from the subject: six track lanes on the cover, a dot for every day on four lanes, a road with a marker for each marathon, a 24 hour clock, ridges against an Everest line.
+
+Rules the slides follow, taken from the [Impeccable](https://impeccable.style) anti-slop catalog and a list of 18 UI tells:
+
+- no gradients, glow, glass or gradient text
+- text is white or a light tint of the slide's own hue, never translucent grey (every pair is 4.5:1 or better)
+- one card style, 32px corners, used only where it holds something
+- one highlighted item per slide
+- long names wrap instead of shrinking away
+
+Colour is split in roughly 60, 30, 10: the world colour, lighter and darker tones of it, and sun yellow as the only accent.
 
 ## Ideas
 
