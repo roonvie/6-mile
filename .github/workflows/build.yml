@@ -39,5 +39,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "v1.${{ github.run_number }}" SixMile.apk \
-            --title "6 Mile build ${{ github.run_number }}" \
+            --title "6-Mile v1.${{ github.run_number }}" \
             --notes "Download SixMile.apk on your phone and open it. If you have an older install signed with a different key, uninstall it first."
