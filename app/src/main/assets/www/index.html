@@ -110,6 +110,14 @@ input[type=text]{
 }
 .slide img{display:block;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .28s var(--ease)}
 .slide.ready img{opacity:1}
+.slide .post{
+  position:absolute;right:12px;bottom:12px;min-width:76px;height:38px;padding:0 18px;border:0;border-radius:19px;
+  background:#FFD23F;color:#0E1330;font:700 14px/1 var(--body);letter-spacing:.01em;cursor:pointer;opacity:0;transition:opacity .28s var(--ease),transform .12s var(--ease);
+  box-shadow:0 8px 20px -8px rgba(0,0,0,.55);-webkit-tap-highlight-color:transparent;
+}
+.slide.ready .post{opacity:1}
+.slide .post:active{transform:scale(.95)}
+.slide .post:disabled{opacity:.7}
 .empty{margin:0;padding:36px 0;color:var(--muted)}
 .nav{display:flex;align-items:center;gap:10px}
 .nav .grow{flex:1}
@@ -253,7 +261,7 @@ input[type=text]{border-radius:14px}
       <button class="btn ghost" id="next" type="button">Next</button>
     </div>
     <button class="btn big" id="saveAll" type="button" hidden><span class="l1">Save the full story video</span><span class="l2">Saved</span></button>
-    <p class="hint" id="hint">Tap a slide to watch it. Save it or share it to Instagram as a video from there.</p>
+    <p class="hint" id="hint">Tap Post on any slide to send it to Instagram as a video. Tap the slide itself to watch it or save it.</p>
   </section>
 </div>
 
@@ -1230,7 +1238,7 @@ async function render(){
   cur={slides,D,n};
   /* Placeholders appear at once; each slide fades in as it is drawn. */
   const cards=slides.map((_,i)=>{
-    const b=document.createElement('button');b.type='button';b.className='slide';b.disabled=true;
+    const b=document.createElement('div');b.className='slide';b.setAttribute('role','button');b.tabIndex=-1;
     b.setAttribute('aria-label','Open slide '+(i+1)+' of '+n);deck.appendChild(b);return b;
   });
   idx=0;$('count').textContent='Making slides';
@@ -1243,7 +1251,10 @@ async function render(){
     const src=cv.toDataURL('image/png');
     imgs[i]=src;
     const im=new Image();im.alt='';im.src=src;cards[i].appendChild(im);
-    cards[i].disabled=false;cards[i].onclick=()=>openView(i,cards[i]);
+    cards[i].tabIndex=0;cards[i].onclick=()=>openView(i,cards[i]);
+    cards[i].onkeydown=e=>{if(e.target===cards[i]&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openView(i,cards[i])}};
+    const pb=document.createElement('button');pb.type='button';pb.className='post';pb.textContent='Post';pb.setAttribute('aria-label','Post slide '+(i+1)+' to Instagram');
+    pb.onclick=e=>{e.stopPropagation();postSlide(i,pb)};cards[i].appendChild(pb);
     requestAnimationFrame(()=>cards[i].classList.add('ready'));
     $('count').textContent='Making slide '+(i+1)+' of '+n;
     await tick();
@@ -1312,7 +1323,18 @@ async function exportVideo(list,o){
   return ok;
 }
 const vidName=i=>'SixMile_'+S.year+(S.month!=null?'-'+pad2(S.month+1):'')+(S.type?'_'+S.type.replace(/\W+/g,''):'')+(i==null?'_story':'_'+pad2(i+1))+'.mp4';
-function lock(on){['vSave','vShare','saveAll','vClose'].forEach(id=>{const b=$(id);if(b&&id!=='vClose')b.disabled=on})}
+function lock(on){['vSave','vShare','saveAll'].forEach(id=>{const b=$(id);if(b)b.disabled=on});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
+/* the Post button on each card: render that slide as a video and hand it to Instagram */
+function postSlide(i,btn){
+  if(busy)return;
+  if(!AND||!AND.videoBegin){btn.textContent='Needs the app';setTimeout(()=>{btn.textContent='Post'},2200);return}
+  lock(true);
+  exportVideo([i],{w:1080,h:1920,fps:CLIP_FPS,dur:CLIP_DUR,name:vidName(i),mode:'share',msg:t=>{btn.textContent=/%/.test(t)?t.replace('Making video ',''):'Almost'}}).then(ok=>{
+    lock(false);
+    btn.textContent=ok?'Opened':'Try again';
+    setTimeout(()=>{btn.textContent='Post'},2200);
+  });
+}
 
 /* full-screen viewer */
 const fileName=i=>'SixMile_'+S.year+(S.month!=null?'-'+pad2(S.month+1):'')+(S.type?'_'+S.type.replace(/\W+/g,''):'')+'_'+pad2(i+1)+'.png';
