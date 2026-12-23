@@ -5,12 +5,21 @@ import android.content.ContentValues;
 import android.content.ClipData;
 import android.content.Intent;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
+import android.graphics.Rect;
+import android.media.MediaCodec;
+import android.media.MediaCodecInfo;
+import android.media.MediaFormat;
+import android.media.MediaMuxer;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.view.Surface;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -26,6 +35,7 @@ import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.ByteBuffer;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
@@ -151,6 +161,57 @@ public class MainActivity extends Activity {
     }
 
 
+
+    // ---- video export: JS renders frames, this encodes them to H.264 and writes an MP4 ----
+    private MediaCodec venc;
+    private MediaMuxer vmux;
+    private Surface vsurf;
+    private File vfile;
+    private String vname = "SixMile.mp4";
+    private int vw, vh, vfps, vtrack = -1, vout = 0;
+    private boolean vmuxStarted = false;
+    private final MediaCodec.BufferInfo vinfo = new MediaCodec.BufferInfo();
+
+    private void vdrain(boolean end) {
+        int idleLoops = 0;
+        while (true) {
+            int idx = venc.dequeueOutputBuffer(vinfo, end ? 10000 : 0);
+            if (idx == MediaCodec.INFO_TRY_AGAIN_LATER) {
+                if (!end) return;
+                if (++idleLoops > 300) return;
+            } else if (idx == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                if (!vmuxStarted) {
+                    vtrack = vmux.addTrack(venc.getOutputFormat());
+                    vmux.start();
+                    vmuxStarted = true;
+                }
+            } else if (idx >= 0) {
+                ByteBuffer buf = venc.getOutputBuffer(idx);
+                if ((vinfo.flags & MediaCodec.BUFFER_FLAG_CODEC_CONFIG) != 0) vinfo.size = 0;
+                if (vinfo.size > 0 && vmuxStarted && buf != null) {
+                    buf.position(vinfo.offset);
+                    buf.limit(vinfo.offset + vinfo.size);
+                    // frames arrive as fast as they are drawn, so the timeline is set here: one frame per 1/fps
+                    vinfo.presentationTimeUs = (long) vout * 1000000L / vfps;
+                    vout++;
+                    vmux.writeSampleData(vtrack, buf, vinfo);
+                }
+                boolean eos = (vinfo.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0;
+                venc.releaseOutputBuffer(idx, false);
+                if (eos) return;
+            }
+        }
+    }
+
+    private void vrelease() {
+        try { if (venc != null) { venc.stop(); } } catch (Throwable t) { }
+        try { if (venc != null) { venc.release(); } } catch (Throwable t) { }
+        try { if (vsurf != null) { vsurf.release(); } } catch (Throwable t) { }
+        try { if (vmux != null && vmuxStarted) { vmux.stop(); } } catch (Throwable t) { }
+        try { if (vmux != null) { vmux.release(); } } catch (Throwable t) { }
+        venc = null; vmux = null; vsurf = null; vmuxStarted = false; vtrack = -1; vout = 0;
+    }
+
     private File savedFile() {
         return new File(getFilesDir(), "activities.csv");
     }
@@ -216,6 +277,110 @@ public class MainActivity extends Activity {
                 i.setType("*/*");
                 startActivityForResult(i, PICK_EXPORT);
             });
+        }
+
+
+        @JavascriptInterface
+        public boolean videoBegin(int w, int h, int fps, String name) {
+            try {
+                vrelease();
+                vw = w; vh = h; vfps = fps; vname = name;
+                vfile = new File(getCacheDir(), "story.mp4");
+                if (vfile.exists()) vfile.delete();
+                MediaFormat f = MediaFormat.createVideoFormat("video/avc", w, h);
+                f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
+                f.setInteger(MediaFormat.KEY_BIT_RATE, w >= 1000 ? 12000000 : 6000000);
+                f.setInteger(MediaFormat.KEY_FRAME_RATE, fps);
+                f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
+                venc = MediaCodec.createEncoderByType("video/avc");
+                venc.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE);
+                vsurf = venc.createInputSurface();
+                venc.start();
+                vmux = new MediaMuxer(vfile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                return true;
+            } catch (Throwable t) {
+                vrelease();
+                return false;
+            }
+        }
+
+        /** One frame as base64 JPEG. Blocks until it is drawn into the encoder, which keeps the page from running ahead. */
+        @JavascriptInterface
+        public boolean videoFrame(String base64Jpeg) {
+            Bitmap bmp = null;
+            try {
+                byte[] jpg = Base64.decode(base64Jpeg, Base64.DEFAULT);
+                bmp = BitmapFactory.decodeByteArray(jpg, 0, jpg.length);
+                if (bmp == null || vsurf == null) return false;
+                Canvas cv;
+                try {
+                    cv = vsurf.lockHardwareCanvas();
+                } catch (Throwable t) {
+                    cv = vsurf.lockCanvas(null);
+                }
+                cv.drawBitmap(bmp, null, new Rect(0, 0, vw, vh), null);
+                vsurf.unlockCanvasAndPost(cv);
+                vdrain(false);
+                return true;
+            } catch (Throwable t) {
+                return false;
+            } finally {
+                if (bmp != null) bmp.recycle();
+            }
+        }
+
+        @JavascriptInterface
+        public void videoAbort() {
+            vrelease();
+        }
+
+        /** mode "save" writes to Movies/SixMile. mode "share" saves and opens Instagram, or the share sheet. */
+        @JavascriptInterface
+        public boolean videoEnd(String mode) {
+            try {
+                venc.signalEndOfInputStream();
+                vdrain(true);
+                vrelease();
+                if (vfile == null || !vfile.exists() || vfile.length() < 1000) return false;
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Video.Media.DISPLAY_NAME, vname);
+                v.put(MediaStore.Video.Media.MIME_TYPE, "video/mp4");
+                v.put(MediaStore.Video.Media.RELATIVE_PATH, Environment.DIRECTORY_MOVIES + "/SixMile");
+                v.put(MediaStore.Video.Media.IS_PENDING, 1);
+                final Uri uri = getContentResolver().insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) return false;
+                try (OutputStream os = getContentResolver().openOutputStream(uri);
+                     FileInputStream in = new FileInputStream(vfile)) {
+                    if (os == null) return false;
+                    byte[] buf = new byte[65536];
+                    int n;
+                    while ((n = in.read(buf)) > 0) os.write(buf, 0, n);
+                }
+                ContentValues done = new ContentValues();
+                done.put(MediaStore.Video.Media.IS_PENDING, 0);
+                getContentResolver().update(uri, done, null, null);
+                vfile.delete();
+                if ("share".equals(mode)) {
+                    runOnUiThread(() -> {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("video/mp4");
+                        send.putExtra(Intent.EXTRA_STREAM, uri);
+                        send.setClipData(ClipData.newRawUri("story", uri));
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        send.setPackage("com.instagram.android");
+                        try {
+                            startActivity(send);
+                        } catch (Exception e) {
+                            send.setPackage(null);
+                            startActivity(Intent.createChooser(send, "Share video"));
+                        }
+                    });
+                }
+                return true;
+            } catch (Throwable t) {
+                vrelease();
+                return false;
+            }
         }
 
         private final HashMap<String, Uri> saved = new HashMap<>();
