@@ -640,12 +640,6 @@ function decor(c,th,i,q){
 }
 /* story furniture: segmented progress, then the brand row. Segment i of n fills while slide i plays. */
 function chrome(c,th,D,i,n,t,dur,cover){
-  const gap=8,sw=(CW-gap*(n-1))/n;
-  for(let k=0;k<n;k++){
-    const x=LX+k*(sw+gap);rr(c,x,Y.seg,sw,6,3);c.fillStyle='rgba(255,255,255,.26)';c.fill();
-    const f=k<i?1:k>i?0:(AN.on?cl01(t/dur):1);
-    if(f>0){rr(c,x,Y.seg,Math.max(6,sw*f),6,3);c.fillStyle='#fff';c.fill()}
-  }
   if(cover){
   const s=56;
   logo(c,LX,Y.mast,s,th.logoBg);
@@ -1200,7 +1194,8 @@ function paint(c,i,t){
   const sl=cur.slides[i];
   AN.on=t!=null;AN.t=t||0;
   frame(c,sl.th,cur.D,i,cur.n,sl.cover,t,AN.dur);
-  sl.draw(c,sl.th);
+  /* no progress bar is baked in (Instagram draws its own), so the content sits higher in the frame */
+  c.save();if(!sl.cover)c.translate(0,-60);sl.draw(c,sl.th);c.restore();
   AN.on=false;
 }
 async function render(){
@@ -1475,7 +1470,7 @@ if(AND){
   $('saveAll').addEventListener('click',()=>{
     if(!imgs.length||imgs.length<document.querySelectorAll('.slide').length)return;
     lock(true);
-    exportVideo(imgs.map((_,i)=>i),{w:720,h:1280,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null),q:.84,mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
+    exportVideo(imgs.map((_,i)=>i),{w:1080,h:1920,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null),q:.84,mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
       lock(false);
       if(ok)flash($('saveAll'));
       $('hint').textContent=ok?'Saved the full story video to Movies/SixMile.':'Could not make the video. Check that storage is not full.';
