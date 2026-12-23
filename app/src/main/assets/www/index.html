@@ -536,12 +536,12 @@ function wrapL(c,s,x,y,maxW,lh,o,maxLines){
 const INK='#0E1330',SUN='#FFD23F';
 const mkW=(g,blobs,ac,art1,art2,mute,dec,x)=>Object.assign({bg:g[1],g,blobs,ac,onAc:INK,art1,art2,mute,dec,fg:'#FFFFFF',sh:'rgba(255,255,255,.06)',rule:'rgba(255,255,255,.22)',track:'rgba(255,255,255,.18)',tile:'rgba(255,255,255,.12)',tileLine:'rgba(255,255,255,.14)',logoBg:INK},x||{});
 const TH={
-  dusk:mkW(['#1A0A56','#1B1D96','#073A5E'],[{x:.08,y:1,r:1,c:'#12A89E',a:.5},{x:1,y:.1,r:.8,c:'#9B3DDB',a:.42}],'#5EF0D2','#9AA6FF','#CBD2FF','#D6DAFF','lanes'),
-  ember:mkW(['#2A0E00','#6E2A06','#2E1203'],[{x:.85,y:.4,r:.9,c:'#E8590C',a:.5},{x:.05,y:1,r:.85,c:'#B8860B',a:.38}],'#FFC36B','#FFB38A','#FFE0CC','#FFE6D4','bokeh'),
-  forest:mkW(['#04251F','#0A5446','#0C3510'],[{x:0,y:.45,r:.85,c:'#17B890',a:.36},{x:.35,y:1,r:.9,c:'#6B8E0F',a:.3}],'#7CF5C8','#6EE7C8','#B6F7E4','#CDF8EC','bokeh'),
-  wine:mkW(['#34050F','#7E102B','#26040E'],[{x:.9,y:.55,r:.9,c:'#E0551C',a:.5},{x:.05,y:.1,r:.7,c:'#C21F4C',a:.4}],'#FFD23F','#FF9D8E','#FFD0C7','#FFDDD6','ripples'),
-  ocean:mkW(['#061845','#0A3F96','#081B55'],[{x:.95,y:.3,r:.85,c:'#1E90FF',a:.45},{x:.05,y:.95,r:.95,c:'#5B2BD1',a:.45}],'#7DD3FC','#8FB8FF','#C8DBFF','#D5E3FF','waves'),
-  orchid:mkW(['#2A0946','#5C1790','#10194A'],[{x:.15,y:.2,r:.75,c:'#E040FB',a:.32},{x:.95,y:.95,r:.95,c:'#2E8B3A',a:.38}],'#C6F26B','#E1A6FF','#F2D4FF','#EEDFFF','ripples')
+  dusk:mkW(['#2E0C8A','#2431DB','#0B4C9A'],[{x:.0,y:1.04,r:.95,c:'#19D3C5',a:.6},{x:1,y:.0,r:.85,c:'#D63CF2',a:.55}],'#5CF5DC','#A9B4FF','#D5DAFF','#E4E7FF','lanes'),
+  ember:mkW(['#3D0C00','#A8330A','#4B1202'],[{x:.95,y:.0,r:.8,c:'#FF7A1A',a:.6},{x:.0,y:1.05,r:.8,c:'#FFB020',a:.45}],'#FFD166','#FFC49A','#FFE4CE','#FFEDDF','bokeh'),
+  forest:mkW(['#032E2A','#0A6A52','#0A4A1E'],[{x:0,y:.02,r:.7,c:'#22D3A0',a:.55},{x:.6,y:1.08,r:.8,c:'#9BCB1C',a:.45}],'#8CF7C8','#7CEFD2','#C2F9EA','#DCFAF1','bokeh'),
+  wine:mkW(['#4A0618','#A80E36','#33061A'],[{x:1,y:1.0,r:.95,c:'#FF6A1F',a:.55},{x:.0,y:.0,r:.7,c:'#F03A7A',a:.5}],'#FFD23F','#FFA8A0','#FFD6D0','#FFE6E2','ripples'),
+  ocean:mkW(['#06208A','#1048C8','#0A2A8A'],[{x:1,y:.02,r:.8,c:'#22B8FF',a:.55},{x:0,y:1.05,r:.9,c:'#7A3CF0',a:.55}],'#8BE0FF','#A6C6FF','#D2E2FF','#E2ECFF','waves'),
+  orchid:mkW(['#3B0A66','#A21CAF','#1B1F8A'],[{x:.0,y:.0,r:.8,c:'#FF4FD8',a:.4},{x:1,y:1.04,r:.95,c:'#35C46B',a:.4}],'#CBF76B','#F0B3FF','#F8DEFF','#F7E8FF','ripples')
 };
 const WORLDS=['ember','forest','wine','ocean','orchid'];
 function stad(c,cx,cy,w,h,vertical){
@@ -638,6 +638,7 @@ function chrome(c,th,D,i,n,t,dur,cover){
     const f=k<i?1:k>i?0:(AN.on?cl01(t/dur):1);
     if(f>0){rr(c,x,Y.seg,Math.max(6,sw*f),6,3);c.fillStyle='#fff';c.fill()}
   }
+  if(cover){
   const s=56;
   logo(c,LX,Y.mast,s,th.logoBg);
   T(c,'6 Mile',LX+s+18,Y.mast+s/2+13,{size:38,w:700,c:th.fg,d:true,tr:-.01});
@@ -645,6 +646,7 @@ function chrome(c,th,D,i,n,t,dur,cover){
   const pw=mw(c,ptxt,24,700,.04)+36;
   rr(c,px,Y.mast+10,pw,36,18);c.fillStyle='rgba(255,255,255,.16)';c.fill();
   T(c,ptxt,px+18,Y.mast+35,{size:24,w:700,c:th.fg,tr:.04});
+  }
   const ft=cover?'':(D.isMonth?MONL[D.month]+' '+D.year:'Yearly Activity Wrapped '+D.year)+(D.type?', '+D.type.toLowerCase()+' only':'');
   if(ft)T(c,ft,LX,Y.foot,{size:28,w:500,c:th.mute,maxW:CW});
   if(D.sample&&!cover)T(c,'Example data, not a real athlete',LX,Y.foot+40,{size:26,w:400,c:th.mute});
@@ -1267,7 +1269,7 @@ $('prev').addEventListener('click',()=>goto(idx-1));
 $('next').addEventListener('click',()=>goto(idx+1));
 
 /* motion: the viewer plays the slide live, the exporter renders the same frames one by one */
-const CLIP_DUR=5,CLIP_FPS=20,REEL_DUR=4.2,REEL_FPS=15;
+const CLIP_DUR=5,CLIP_FPS=30,REEL_DUR=4.2,REEL_FPS=30;
 let playRaf=0,playGen=0,busy=false;
 function stopPlay(){cancelAnimationFrame(playRaf);playGen++}
 function playView(){
@@ -1297,7 +1299,7 @@ async function exportVideo(list,o){
     for(const i of list){
       for(let f=0;f<per;f++){
         c.setTransform(sc,0,0,sc,0,0);AN.dur=o.dur;paint(c,i,Math.min(f/o.fps,o.dur-.02));
-        if(!AND.videoFrame(cv.toDataURL('image/jpeg',.9).slice(23)))throw new Error('frame');
+        if(!AND.videoFrame(cv.toDataURL('image/jpeg',o.q||.88).slice(23)))throw new Error('frame');
         k++;
         if(k%4===0){o.msg('Making video '+Math.round(k/total*100)+'%');await new Promise(r=>setTimeout(r,0))}
       }
@@ -1451,7 +1453,7 @@ if(AND){
   $('saveAll').addEventListener('click',()=>{
     if(!imgs.length||imgs.length<document.querySelectorAll('.slide').length)return;
     lock(true);
-    exportVideo(imgs.map((_,i)=>i),{w:720,h:1280,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null),mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
+    exportVideo(imgs.map((_,i)=>i),{w:720,h:1280,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null),q:.84,mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
       lock(false);
       if(ok)flash($('saveAll'));
       $('hint').textContent=ok?'Saved the full story video to Movies/SixMile.':'Could not make the video. Check that storage is not full.';
