@@ -5,7 +5,7 @@
 <h1 align="center">6 Mile</h1>
 
 <p align="center">
-  Your Strava year as story slides.<br>
+  Your Strava year as story videos.<br>
   A yearly recap and a recap for every month, made on your phone from your own Strava export.
 </p>
 
@@ -23,13 +23,13 @@
 
 ## What it makes
 
-A front page that says Yearly Activity Wrapped, then up to seventeen 1080 by 1920 slides, and the same set for any single month. Slides only appear when your export has the data for them:
+A front page that says Yearly Activity Wrapped, then up to seventeen 1080 by 1920 story slides that move, and the same set for any single month. Slides only appear when your export has the data for them:
 
 - A front page with your year, activities, distance and hours
 - Days you showed up, as a grid of the whole year
 - Total distance, shown as a road marked in marathons
 - Total time, shown in full days
-- Your sports ranked by time
+- Your sports ranked by distance, so your top sport is the one you covered the most ground in
 - Your five longest efforts
 - Your biggest month, or a comparison with the month before
 - Your longest streak, day by day
@@ -82,21 +82,23 @@ The fonts (Hanken Grotesk and Schibsted Grotesk) are bundled, so the app works o
 
 Open the folder in Android Studio and run the `app` configuration, or run `gradle assembleDebug` with JDK 17 and the Android SDK 34.
 
+## Video
+
+Every slide is a five second clip. Numbers count up, track lanes draw themselves in, bars grow, and the background drifts. Tap a slide to watch it, then:
+
+- **Save video** writes an MP4 to Movies/SixMile
+- **Share to Instagram** saves it and opens Instagram (or the share sheet if Instagram is not installed)
+- **Save the full story video** on the main screen joins every slide into one reel of about 70 seconds
+
+The page draws each frame on a canvas and hands it to the app, which encodes H.264 with the phone's own encoder. Nothing is uploaded.
+
 ## Design
 
-Flat colour and two grotesque typefaces: Schibsted Grotesk for figures and headlines, Hanken Grotesk for everything smaller. Apple's own typeface can't be bundled, so these are the closest open ones that aren't Inter.
+The story format follows the Echo Music Wrapped stories: segmented progress at the top, a brand row with the year, a small dash-and-caps line above each headline, one huge figure that counts up, and a single hero animation per slide. Each slide has its own colour world (violet, ember, forest, wine, ocean, orchid) made from a three stop gradient with two soft glows, a little grain so the gradient does not band in the video, and a quiet layer behind it that matches the world: track lanes, bokeh, waves or ripples.
 
-Every slide is one colour world (cobalt, navy, teal, ember or crimson, with a light paper slide at the end) and every slide has the same three parts: one big figure, one line saying what it is, one line of context. Text sits on one left edge. The art is made from the subject: six track lanes on the cover, a dot for every day on four lanes, a road with a marker for each marathon, a 24 hour clock, ridges against an Everest line.
+Type is Schibsted Grotesk for figures and Hanken Grotesk for everything smaller, left aligned on one edge. Apple's typeface can't be bundled, so these are the closest open grotesques that aren't Inter.
 
-Rules the slides follow, taken from the [Impeccable](https://impeccable.style) anti-slop catalog and a list of 18 UI tells:
-
-- no gradients, glow, glass or gradient text
-- text is white or a light tint of the slide's own hue, never translucent grey (every pair is 4.5:1 or better)
-- one card style, 32px corners, used only where it holds something
-- one highlighted item per slide
-- long names wrap instead of shrinking away
-
-Colour is split in roughly 60, 30, 10: the world colour, lighter and darker tones of it, and sun yellow as the only accent.
+Every text colour is checked against the brightest pixel the moving background reaches: 4.5:1 or better for white and for the tinted secondary text.
 
 ## Ideas
 
