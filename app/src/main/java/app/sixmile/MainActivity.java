@@ -289,7 +289,7 @@ public class MainActivity extends Activity {
                 if (vfile.exists()) vfile.delete();
                 MediaFormat f = MediaFormat.createVideoFormat("video/avc", w, h);
                 f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface);
-                f.setInteger(MediaFormat.KEY_BIT_RATE, w >= 1000 ? 12000000 : 6000000);
+                f.setInteger(MediaFormat.KEY_BIT_RATE, w >= 1000 ? 16000000 : 9000000);
                 f.setInteger(MediaFormat.KEY_FRAME_RATE, fps);
                 f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 1);
                 venc = MediaCodec.createEncoderByType("video/avc");

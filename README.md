@@ -84,17 +84,17 @@ Open the folder in Android Studio and run the `app` configuration, or run `gradl
 
 ## Video
 
-Every slide is a five second clip. Numbers count up, track lanes draw themselves in, bars grow, and the background drifts. Tap a slide to watch it, then:
+Every slide is a five second clip at 30 frames per second. Numbers count up, track lanes draw themselves in, bars grow, and the background drifts. Tap a slide to watch it, then:
 
 - **Save video** writes an MP4 to Movies/SixMile
 - **Share to Instagram** saves it and opens Instagram (or the share sheet if Instagram is not installed)
-- **Save the full story video** on the main screen joins every slide into one reel of about 70 seconds
+- **Save the full story video** on the main screen joins every slide into one reel of about 70 seconds at 720 by 1280
 
 The page draws each frame on a canvas and hands it to the app, which encodes H.264 with the phone's own encoder. Nothing is uploaded.
 
 ## Design
 
-The story format follows the Echo Music Wrapped stories: segmented progress at the top, a brand row with the year, a small dash-and-caps line above each headline, one huge figure that counts up, and a single hero animation per slide. Each slide has its own colour world (violet, ember, forest, wine, ocean, orchid) made from a three stop gradient with two soft glows, a little grain so the gradient does not band in the video, and a quiet layer behind it that matches the world: track lanes, bokeh, waves or ripples.
+The story format follows the Echo Music Wrapped stories: segmented progress at the top, the 6 Mile logo on the first and last slide only, a small dash-and-caps line above each headline, one huge figure that counts up, and a single hero animation per slide. Each slide has its own colour world (violet, ember, forest, wine, ocean, orchid) made from a three stop gradient with two bright glows in the corners, a little grain so the gradient does not band in the video, and a quiet layer behind it that matches the world: track lanes, bokeh, waves or ripples.
 
 Type is Schibsted Grotesk for figures and Hanken Grotesk for everything smaller, left aligned on one edge. Apple's typeface can't be bundled, so these are the closest open grotesques that aren't Inter.
 
