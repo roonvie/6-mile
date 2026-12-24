@@ -37,6 +37,7 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
 import java.util.HashMap;
+import java.util.concurrent.ArrayBlockingQueue;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
@@ -172,6 +173,73 @@ public class MainActivity extends Activity {
     private boolean vmuxStarted = false;
     private final MediaCodec.BufferInfo vinfo = new MediaCodec.BufferInfo();
 
+    // Frames go through a small queue to a worker thread, so the page can draw the next frame
+    // while this one is being decoded and encoded. The queue is short, so the page still cannot run far ahead.
+    private static final String VSTOP = new String("stop");
+    private ArrayBlockingQueue<String> vq;
+    private Thread vworker;
+    private volatile boolean vfail = false;
+    private Bitmap vbmp;
+    private Rect vrect;
+
+    private void vstartWorker() {
+        vfail = false;
+        vq = new ArrayBlockingQueue<>(3);
+        final ArrayBlockingQueue<String> q = vq;
+        vworker = new Thread(() -> {
+            try {
+                while (true) {
+                    String s = q.take();
+                    if (s == VSTOP) break;
+                    if (!vfail && !vdrawOne(s)) vfail = true;
+                }
+            } catch (InterruptedException e) { }
+        }, "sixmile-frames");
+        vworker.start();
+    }
+
+    /** finish=true lets every queued frame be encoded first; false drops them. */
+    private void vstopWorker(boolean finish) {
+        Thread w = vworker;
+        ArrayBlockingQueue<String> q = vq;
+        vworker = null;
+        if (w == null || q == null) return;
+        try {
+            if (!finish) q.clear();
+            q.put(VSTOP);
+            w.join();
+        } catch (InterruptedException e) { }
+    }
+
+    private boolean vdrawOne(String base64Jpeg) {
+        try {
+            byte[] jpg = Base64.decode(base64Jpeg, Base64.DEFAULT);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inMutable = true;
+            Bitmap bmp = null;
+            if (vbmp != null) {
+                o.inBitmap = vbmp;
+                try { bmp = BitmapFactory.decodeByteArray(jpg, 0, jpg.length, o); } catch (IllegalArgumentException e) { bmp = null; }
+                if (bmp == null) { o.inBitmap = null; vbmp = null; }
+            }
+            if (bmp == null) bmp = BitmapFactory.decodeByteArray(jpg, 0, jpg.length, o);
+            if (bmp == null || vsurf == null) return false;
+            vbmp = bmp;
+            Canvas cv;
+            try {
+                cv = vsurf.lockHardwareCanvas();
+            } catch (Throwable t) {
+                cv = vsurf.lockCanvas(null);
+            }
+            cv.drawBitmap(bmp, null, vrect, null);
+            vsurf.unlockCanvasAndPost(cv);
+            vdrain(false);
+            return true;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private void vdrain(boolean end) {
         int idleLoops = 0;
         while (true) {
@@ -204,6 +272,9 @@ public class MainActivity extends Activity {
     }
 
     private void vrelease() {
+        vstopWorker(false);
+        try { if (vbmp != null) vbmp.recycle(); } catch (Throwable t) { }
+        vbmp = null;
         try { if (venc != null) { venc.stop(); } } catch (Throwable t) { }
         try { if (venc != null) { venc.release(); } } catch (Throwable t) { }
         try { if (vsurf != null) { vsurf.release(); } } catch (Throwable t) { }
@@ -285,6 +356,7 @@ public class MainActivity extends Activity {
             try {
                 vrelease();
                 vw = w; vh = h; vfps = fps; vname = name;
+                vrect = new Rect(0, 0, w, h);
                 vfile = new File(getCacheDir(), "story.mp4");
                 if (vfile.exists()) vfile.delete();
                 MediaFormat f = MediaFormat.createVideoFormat("video/avc", w, h);
@@ -297,6 +369,7 @@ public class MainActivity extends Activity {
                 vsurf = venc.createInputSurface();
                 venc.start();
                 vmux = new MediaMuxer(vfile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
+                vstartWorker();
                 return true;
             } catch (Throwable t) {
                 vrelease();
@@ -304,28 +377,15 @@ public class MainActivity extends Activity {
             }
         }
 
-        /** One frame as base64 JPEG. Blocks until it is drawn into the encoder, which keeps the page from running ahead. */
+        /** One frame as base64 JPEG. It is queued for the worker thread; this blocks only while the queue is full. */
         @JavascriptInterface
         public boolean videoFrame(String base64Jpeg) {
-            Bitmap bmp = null;
             try {
-                byte[] jpg = Base64.decode(base64Jpeg, Base64.DEFAULT);
-                bmp = BitmapFactory.decodeByteArray(jpg, 0, jpg.length);
-                if (bmp == null || vsurf == null) return false;
-                Canvas cv;
-                try {
-                    cv = vsurf.lockHardwareCanvas();
-                } catch (Throwable t) {
-                    cv = vsurf.lockCanvas(null);
-                }
-                cv.drawBitmap(bmp, null, new Rect(0, 0, vw, vh), null);
-                vsurf.unlockCanvasAndPost(cv);
-                vdrain(false);
-                return true;
+                if (vfail || vq == null) return false;
+                vq.put(base64Jpeg);
+                return !vfail;
             } catch (Throwable t) {
                 return false;
-            } finally {
-                if (bmp != null) bmp.recycle();
             }
         }
 
@@ -338,6 +398,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public boolean videoEnd(String mode) {
             try {
+                vstopWorker(true);
+                if (vfail) { vrelease(); return false; }
                 venc.signalEndOfInputStream();
                 vdrain(true);
                 vrelease();

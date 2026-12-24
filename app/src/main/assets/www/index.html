@@ -586,6 +586,7 @@ const Y={seg:232,mast:280,eb:404,foot:1640};
 let EB='';
 /* grain, drawn once; it keeps the gradients from banding in the video */
 let GRAIN=null;
+const GPAT=new WeakMap();
 function grain(){
   if(GRAIN)return GRAIN;
   const g=document.createElement('canvas');g.width=g.height=256;const x=g.getContext('2d'),d=x.createImageData(256,256),r=rng(7);
@@ -606,7 +607,8 @@ function bgWorld(c,th,i,t){
   /* a darker foot keeps the lower text readable */
   const v=c.createLinearGradient(0,H*.62,0,H);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.34)');
   c.fillStyle=v;c.fillRect(0,H*.62,W,H*.38);
-  c.fillStyle=c.createPattern(grain(),'repeat');c.fillRect(0,0,W,H);
+  let gp=GPAT.get(c);if(!gp){gp=c.createPattern(grain(),'repeat');GPAT.set(c,gp)}
+  c.fillStyle=gp;c.fillRect(0,0,W,H);
 }
 /* the quiet layer behind each slide: track lanes, bokeh, waves or ripples, all very low contrast */
 function decor(c,th,i,q){
@@ -1298,7 +1300,7 @@ async function exportVideo(list,o){
   if(busy)return false;
   busy=true;stopPlay();
   const cv=document.createElement('canvas');cv.width=o.w;cv.height=o.h;
-  const c=cv.getContext('2d'),sc=o.w/W,per=Math.round(o.dur*o.fps),total=per*list.length;
+  const c=cv.getContext('2d',{alpha:false}),sc=o.w/W,per=Math.round(o.dur*o.fps),total=per*list.length;
   let k=0,ok=false;
   try{
     if(!AND.videoBegin(o.w,o.h,o.fps,o.name))throw new Error('begin');
