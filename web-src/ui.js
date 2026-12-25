@@ -1,0 +1,342 @@
+/* ---------- state + UI ---------- */
+const S={acts:[],chal:[],sample:true,year:null,month:null,type:null,unit:'km',name:''};
+let imgs=[],gen=0,timer=null,idx=0,vi=0;
+const deck=$('deck'),view=$('view'),viewImg=$('viewImg');
+const AND=window.Android;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const tick=()=>new Promise(r=>setTimeout(r,0));
+
+function fontsReady(){
+  const loads=['400 40px "Hanken Grotesk"','500 40px "Hanken Grotesk"','600 40px "Hanken Grotesk"','700 40px "Hanken Grotesk"','700 40px "Schibsted Grotesk"','800 40px "Schibsted Grotesk"'].map(f=>document.fonts.load(f));
+  return Promise.race([Promise.all(loads),new Promise(r=>setTimeout(r,3000))]).catch(()=>{});
+}
+const yearsOf=()=>[...new Set(S.acts.map(a=>a.y))].sort((a,b)=>b-a);
+const inYear=()=>S.acts.filter(a=>a.y===S.year);
+
+function chip(label,pressed,onClick,opts){
+  const b=document.createElement('button');
+  b.type='button';b.className='chip'+(opts&&opts.cls?' '+opts.cls:'');b.textContent=label;
+  b.setAttribute('aria-pressed',String(pressed));
+  if(opts&&opts.disabled)b.disabled=true;
+  b.addEventListener('click',onClick);
+  return b;
+}
+function buildControls(){
+  const ys=yearsOf(),yr=inYear();
+  const yEl=$('years');yEl.innerHTML='';yEl.hidden=ys.length<2;
+  ys.forEach(y=>yEl.appendChild(chip(String(y),y===S.year,()=>{S.year=y;S.month=null;buildControls();schedule()})));
+  const mo=$('months');mo.innerHTML='';
+  mo.appendChild(chip('Whole year',S.month==null,()=>{S.month=null;buildControls();schedule()},{cls:'span'}));
+  MON.forEach((m,i)=>mo.appendChild(chip(m[0]+m.slice(1).toLowerCase(),S.month===i,()=>{S.month=i;buildControls();schedule()},{disabled:!yr.some(a=>a.m===i)})));
+  const counts={};yr.forEach(a=>{counts[a.type]=(counts[a.type]||0)+1});
+  if(S.type&&!counts[S.type])S.type=null;
+  const tp=$('types');tp.innerHTML='';
+  tp.appendChild(chip('All sports',S.type==null,()=>{S.type=null;buildControls();schedule()}));
+  Object.keys(counts).sort((a,b)=>counts[b]-counts[a]).forEach(t=>tp.appendChild(chip(t,S.type===t,()=>{S.type=t;buildControls();schedule()})));
+  $('uKm').setAttribute('aria-pressed',String(S.unit==='km'));
+  $('uMi').setAttribute('aria-pressed',String(S.unit==='mi'));
+}
+function schedule(){clearTimeout(timer);timer=setTimeout(render,100)}
+function showMsg(t,isErr){const p=$('srcMsg');p.textContent=t;p.className='status'+(isErr?' err':'')}
+
+let cur=null;
+/* t is null for a finished still, or seconds into the slide for motion */
+function paint(c,i,t){
+  const sl=cur.slides[i];
+  AN.on=t!=null;AN.t=t||0;
+  frame(c,sl.th,cur.D,i,cur.n,sl.cover,t,AN.dur);
+  /* no progress bar is baked in (Instagram draws its own), so the content sits higher in the frame */
+  c.save();if(!sl.cover)c.translate(0,-60);sl.draw(c,sl.th);c.restore();
+  AN.on=false;
+}
+async function render(){
+  const my=++gen;
+  const base=S.acts.filter(a=>!S.type||a.type===S.type);
+  const L=base.filter(a=>a.y===S.year&&(S.month==null||a.m===S.month));
+  imgs=[];deck.innerHTML='';
+  if(!L.length){
+    const p=document.createElement('p');p.className='empty';p.textContent='No activities for this period and sport. Pick another month or sport.';
+    deck.appendChild(p);$('count').textContent='0 / 0';return;
+  }
+  const now=new Date(),todayDn=dnOf(now.getFullYear(),now.getMonth(),now.getDate());
+  const D={st:stats(L,S.year,S.month),all:base,type:S.type,year:S.year,month:S.month,isMonth:S.month!=null,unit:S.unit,name:S.name.trim(),sample:S.sample,prev:null,pm:null,todayDn};
+  D.label=(D.isMonth?MON[S.month]+' ':'')+S.year+(S.type?' / '+S.type.toUpperCase():'');
+  {
+    const lastAct=L.reduce((m,a)=>Math.max(m,a.dn),0);
+    if(D.isMonth){
+      const dim=new Date(S.year,S.month+1,0).getDate(),end=dnOf(S.year,S.month,dim),cut=Math.min(end,Math.max(todayDn,lastAct));
+      D.span=Math.max(1,cut-dnOf(S.year,S.month,1)+1);D.partial=cut<end;D.mspan=1;
+    }else{
+      const end=dnOf(S.year,11,31),cut=Math.min(end,Math.max(todayDn,lastAct));
+      D.span=Math.max(1,cut-dnOf(S.year,0,1)+1);D.partial=cut<end;
+      D.mspan=D.partial?Math.max(1,new Date(cut*864e5).getUTCMonth()+1):12;
+    }
+  }
+  if(D.isMonth){
+    const py=S.month===0?S.year-1:S.year,pm=(S.month+11)%12;
+    const pl=base.filter(a=>a.y===py&&a.m===pm);
+    if(pl.length){
+      const pst=stats(pl,py,pm),useD=D.st.dist>0&&pst.dist>0;
+      if((useD?pst.dist:pst.time)>0){D.prev=pst;D.pm=pm}
+    }
+  }
+  D.chal=S.type?[]:S.chal.filter(x=>x.done&&x.y===S.year&&(S.month==null||x.m===S.month));
+  const slides=buildSlides(D),n=slides.length;
+  cur={slides,D,n};
+  /* Placeholders appear at once; each slide fades in as it is drawn. */
+  const cards=slides.map((_,i)=>{
+    const b=document.createElement('div');b.className='slide';b.setAttribute('role','button');b.tabIndex=-1;
+    b.setAttribute('aria-label','Open slide '+(i+1)+' of '+n);deck.appendChild(b);return b;
+  });
+  idx=0;$('count').textContent='Making slides';
+  await fontsReady();
+  for(let i=0;i<n;i++){
+    if(my!==gen)return;
+    const cv=document.createElement('canvas');cv.width=W;cv.height=H;
+    const c=cv.getContext('2d');
+    paint(c,i);
+    const src=cv.toDataURL('image/png');
+    imgs[i]=src;
+    const im=new Image();im.alt='';im.src=src;cards[i].appendChild(im);
+    cards[i].tabIndex=0;cards[i].onclick=()=>openView(i,cards[i]);
+    cards[i].onkeydown=e=>{if(e.target===cards[i]&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openView(i,cards[i])}};
+    const pb=document.createElement('button');pb.type='button';pb.className='post';pb.textContent='Post';pb.setAttribute('aria-label','Post slide '+(i+1)+' to Instagram');
+    pb.onclick=e=>{e.stopPropagation();postSlide(i,pb)};cards[i].appendChild(pb);
+    requestAnimationFrame(()=>cards[i].classList.add('ready'));
+    $('count').textContent='Making slide '+(i+1)+' of '+n;
+    await tick();
+  }
+  if(my!==gen)return;
+  updateCount();
+}
+
+/* strip navigation */
+const stepW=()=>{const f=deck.querySelector('.slide');return f?f.offsetWidth+12:1};
+function updateCount(){
+  if(!imgs.length)return;
+  idx=Math.max(0,Math.min(imgs.length-1,Math.round(deck.scrollLeft/stepW())));
+  $('count').textContent=(idx+1)+' / '+imgs.length;
+}
+function goto(i){
+  i=Math.max(0,Math.min(imgs.length-1,i));
+  deck.scrollTo({left:i*stepW(),behavior:reduced?'auto':'smooth'});
+}
+let raf=0;
+deck.addEventListener('scroll',()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame(updateCount)});
+$('prev').addEventListener('click',()=>goto(idx-1));
+$('next').addEventListener('click',()=>goto(idx+1));
+
+/* motion: the viewer plays the slide live, the exporter renders the same frames one by one */
+const CLIP_DUR=5,CLIP_FPS=30,REEL_DUR=4.2,REEL_FPS=30;
+let playRaf=0,playGen=0,busy=false;
+function stopPlay(){cancelAnimationFrame(playRaf);playGen++}
+function playView(){
+  stopPlay();
+  if(!cur||busy)return;
+  const g=playGen,i=vi,cv=$('viewCv'),c=cv.getContext('2d'),sc=cv.width/W,t0=performance.now(),loop=CLIP_DUR+1.4;
+  if(reduced){c.setTransform(sc,0,0,sc,0,0);paint(c,i);return}
+  const tick=now=>{
+    if(g!==playGen)return;
+    const t=((now-t0)/1000)%loop;
+    c.setTransform(sc,0,0,sc,0,0);AN.dur=CLIP_DUR;paint(c,i,Math.min(t,CLIP_DUR-.02));
+    playRaf=requestAnimationFrame(tick);
+  };
+  playRaf=requestAnimationFrame(tick);
+}
+/* Render slides to frames and hand them to the app, which encodes an MP4.
+   o: {w,h,fps,dur,name,mode,msg(text)} ; list: slide numbers in order. */
+async function exportVideo(list,o){
+  if(!AND||!AND.videoBegin){o.msg('Video needs the 6 Mile app on your phone.');return false}
+  if(busy)return false;
+  busy=true;stopPlay();
+  const cv=document.createElement('canvas');cv.width=o.w;cv.height=o.h;
+  const c=cv.getContext('2d',{alpha:false}),sc=o.w/W,per=Math.round(o.dur*o.fps),total=per*list.length;
+  let k=0,ok=false;
+  try{
+    if(!AND.videoBegin(o.w,o.h,o.fps,o.name))throw new Error('begin');
+    for(const i of list){
+      for(let f=0;f<per;f++){
+        c.setTransform(sc,0,0,sc,0,0);AN.dur=o.dur;paint(c,i,Math.min(f/o.fps,o.dur-.02));
+        if(!AND.videoFrame(cv.toDataURL('image/jpeg',o.q||.88).slice(23)))throw new Error('frame');
+        k++;
+        if(k%4===0){o.msg('Making video '+Math.round(k/total*100)+'%');await new Promise(r=>setTimeout(r,0))}
+      }
+    }
+    o.msg('Finishing video');
+    await new Promise(r=>setTimeout(r,30));
+    ok=!!AND.videoEnd(o.mode);
+  }catch(e){try{AND.videoAbort()}catch(_){}ok=false}
+  busy=false;
+  return ok;
+}
+const vidName=i=>'SixMile_'+S.year+(S.month!=null?'-'+pad2(S.month+1):'')+(S.type?'_'+S.type.replace(/\W+/g,''):'')+(i==null?'_story':'_'+pad2(i+1))+'.mp4';
+function lock(on){['vSave','vShare','saveAll'].forEach(id=>{const b=$(id);if(b)b.disabled=on});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
+/* the Post button on each card: render that slide as a video and hand it to Instagram */
+function postSlide(i,btn){
+  if(busy)return;
+  if(!AND||!AND.videoBegin){btn.textContent='Needs the app';setTimeout(()=>{btn.textContent='Post'},2200);return}
+  lock(true);
+  exportVideo([i],{w:1080,h:1920,fps:CLIP_FPS,dur:CLIP_DUR,name:vidName(i),mode:'share',msg:t=>{btn.textContent=/%/.test(t)?t.replace('Making video ',''):'Almost'}}).then(ok=>{
+    lock(false);
+    btn.textContent=ok?'Opened':'Try again';
+    setTimeout(()=>{btn.textContent='Post'},2200);
+  });
+}
+
+/* full-screen viewer */
+const fileName=i=>'SixMile_'+S.year+(S.month!=null?'-'+pad2(S.month+1):'')+(S.type?'_'+S.type.replace(/\W+/g,''):'')+'_'+pad2(i+1)+'.png';
+function resetBtns(){['vSave','vShare'].forEach(id=>$(id).classList.remove('done','pulse'));$('vMsg').textContent=''}
+function setViewImg(fade){
+  viewImg.src=imgs[vi];playView();$('vCount').textContent=(vi+1)+' / '+imgs.length;resetBtns();
+  if(fade&&!reduced&&viewImg.animate)viewImg.animate([{opacity:0},{opacity:1}],{duration:160,easing:'ease-out'});
+}
+function openView(i,from){
+  if(!imgs[i])return;
+  vi=i;setViewImg(false);
+  view.classList.add('on');view.setAttribute('aria-hidden','false');
+  if(from&&!reduced&&viewImg.animate){
+    /* The tapped slide grows into the viewer. */
+    requestAnimationFrame(()=>{
+      const a=from.getBoundingClientRect(),b=viewImg.getBoundingClientRect();
+      if(!b.width||!b.height)return;
+      viewImg.animate([
+        {transformOrigin:'0 0',transform:'translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')'},
+        {transformOrigin:'0 0',transform:'none'}
+      ],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'});
+    });
+  }
+}
+function closeView(){
+  stopPlay();
+  view.classList.remove('on');view.setAttribute('aria-hidden','true');
+  goto(vi);
+}
+window.closeViewer=closeView;
+function step(d){const n=vi+d;if(n<0||n>=imgs.length)return;vi=n;setViewImg(true)}
+$('vClose').addEventListener('click',closeView);
+$('vStage').addEventListener('click',e=>{
+  const r=viewImg.getBoundingClientRect();
+  step(((e.clientX-r.left)/Math.max(1,r.width))<.35?-1:1);
+});
+let tx=null;
+$('vStage').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('vStage').addEventListener('touchend',e=>{
+  if(tx==null)return;
+  const dx=e.changedTouches[0].clientX-tx;tx=null;
+  if(Math.abs(dx)>50){step(dx<0?1:-1);e.preventDefault()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.target&&/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+  if(view.classList.contains('on')){
+    if(e.key==='Escape')closeView();
+    else if(e.key==='ArrowRight')step(1);
+    else if(e.key==='ArrowLeft')step(-1);
+  }else if(e.key==='ArrowRight')goto(idx+1);
+  else if(e.key==='ArrowLeft')goto(idx-1);
+});
+
+/* save and share */
+function flash(btn){
+  btn.classList.remove('pulse');void btn.offsetWidth;
+  btn.classList.add('done','pulse');
+  setTimeout(()=>btn.classList.remove('pulse'),340);
+  setTimeout(()=>btn.classList.remove('done'),1800);
+}
+function sendImage(i,mode){
+  const name=fileName(i),b64=imgs[i].split(',')[1];
+  if(AND)return Promise.resolve(!!AND.saveImage(b64,name,mode));
+  /* Outside the app: a plain browser download, or the system share sheet where available. */
+  return fetch(imgs[i]).then(r=>r.blob()).then(blob=>{
+    if(mode==='share'){
+      const f=new File([blob],name,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f]}).then(()=>true);
+      return false;
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    return true;
+  }).catch(()=>false);
+}
+function clipExport(mode){
+  const btn=mode==='save'?$('vSave'):$('vShare');
+  lock(true);
+  exportVideo([vi],{w:1080,h:1920,fps:CLIP_FPS,dur:CLIP_DUR,name:vidName(vi),mode,msg:t=>{$('vMsg').textContent=t}}).then(ok=>{
+    lock(false);
+    if(ok){flash(btn);$('vMsg').textContent=mode==='save'?'Saved to Movies/SixMile.':''}
+    else if(!AND)$('vMsg').textContent='Video needs the 6 Mile app on your phone.';
+    else $('vMsg').textContent=mode==='save'?'Could not make the video. Check that storage is not full.':'Could not open the share sheet.';
+    playView();
+  });
+}
+$('vSave').addEventListener('click',()=>clipExport('save'));
+$('vShare').addEventListener('click',()=>clipExport('share'));
+
+/* loading data */
+function setActs(acts,sample,note){
+  S.acts=acts;S.sample=sample;
+  if($('clearSaved'))$('clearSaved').hidden=sample||!AND||!AND.hasSaved;
+  const ys=yearsOf();S.year=ys[0];S.month=null;S.type=null;
+  $('useSample').hidden=sample;
+  if(sample)showMsg('Showing example data, not your activities. Load your export to see your own year.');
+  else showMsg(note||('Loaded '+num(acts.length)+' activities, '+(ys.length>1?ys[ys.length-1]+' to '+ys[0]:ys[0])+'.'));
+  buildControls();schedule();
+}
+function errMsg(code){
+  return {nozip:'Unzip the file first and choose activities.csv instead.',
+    noentry:'That zip has no activities.csv. Check that it is the archive Strava emailed you.',
+    cols:'That file does not look like Strava\'s activities.csv.',
+    none:'No activities with a readable date were found in that file.',
+    empty:'That file is empty.',cancel:''}[code]||'Could not read that file. Try activities.csv from the export.';
+}
+async function readFile(f){
+  showMsg('Reading '+f.name+'…');
+  try{
+    if(/\.zip$/i.test(f.name))throw new Error('nozip');
+    setActs(toActs(parseCSV(await f.text())),false);
+  }catch(e){showMsg(errMsg(e.message),true)}
+}
+$('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)readFile(f);e.target.value=''});
+$('useSample').addEventListener('click',()=>setActs(sampleActs(),true));
+$('howBtn').addEventListener('click',()=>{const h=$('how');h.hidden=!h.hidden;$('howBtn').setAttribute('aria-expanded',String(!h.hidden))});
+$('uKm').addEventListener('click',()=>{S.unit='km';store.set('sm-unit','km');buildControls();schedule()});
+$('uMi').addEventListener('click',()=>{S.unit='mi';store.set('sm-unit','mi');buildControls();schedule()});
+$('name').addEventListener('focus',e=>setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300));
+$('name').addEventListener('input',e=>{S.name=e.target.value;store.set('sm-name',S.name);schedule()});
+
+/* Android app bridge */
+if(AND){
+  $('saveAll').hidden=false;
+  document.querySelector('label[for="file"]').addEventListener('click',e=>{e.preventDefault();showMsg('Choose your export…');AND.pickExport()});
+  window.onNativeExport=function(name,fromSaved){
+    try{
+      const bin=atob(window.__nx||'');window.__nx='';
+      const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
+      const acts=toActs(parseCSV(new TextDecoder('utf-8').decode(u8)));
+      try{
+        const cb=atob(window.__nc||'');window.__nc='';
+        const cu=new Uint8Array(cb.length);for(let i=0;i<cb.length;i++)cu[i]=cb.charCodeAt(i);
+        S.chal=cb.length?toChal(parseCSV(new TextDecoder('utf-8').decode(cu))):[];
+      }catch(_){S.chal=[]}
+      setActs(acts,false,fromSaved?'Showing your saved activities ('+num(acts.length)+'). Load a new export to replace them.':'Loaded '+num(acts.length)+' activities. They stay on this phone until you load a new export.');
+    }catch(e){
+      if(fromSaved){setActs(sampleActs(),true);showMsg('Could not read your saved activities. Load your export again.',true)}
+      else showMsg(errMsg(e.message),true);
+    }
+  };
+  window.onNativeError=function(code){if(code==='nosaved'){setActs(sampleActs(),true);return}if(code==='cancel'){showMsg(S.sample?'Showing example data, not your activities. Load your export to see your own year.':'Loaded '+num(S.acts.length)+' activities.');return}showMsg(errMsg(code),true)};
+  $('clearSaved').addEventListener('click',()=>{AND.clearSaved();S.chal=[];setActs(sampleActs(),true);showMsg('Saved activities cleared. Showing example data.')});
+  $('saveAll').addEventListener('click',()=>{
+    if(!imgs.length||imgs.length<document.querySelectorAll('.slide').length)return;
+    lock(true);
+    exportVideo(imgs.map((_,i)=>i),{w:1080,h:1920,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null),q:.84,mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
+      lock(false);
+      if(ok)flash($('saveAll'));
+      $('hint').textContent=ok?'Saved the full story video to Movies/SixMile.':'Could not make the video. Check that storage is not full.';
+    });
+  });
+}
+
+S.name=store.get('sm-name')||'';$('name').value=S.name;
+S.unit=store.get('sm-unit')==='mi'?'mi':'km';
+if(AND&&AND.hasSaved&&AND.hasSaved()){showMsg('Loading your saved activities…');AND.loadSaved()}
+else setActs(sampleActs(),true);
+window.__sm={TH,bgWorld,AN,W,H,ids:()=>cur?cur.slides.map(s=>s.id):[],setChal:t=>{S.chal=toChal(parseCSV(t));render()}};
