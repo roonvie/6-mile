@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
     private void readExport(Uri uri) {
         try {
             String name = displayName(uri);
-            byte[] data = null;
+            byte[] data = null, chal = null;
             try (InputStream raw = getContentResolver().openInputStream(uri)) {
                 if (raw == null) throw new Exception("read");
                 BufferedInputStream in = new BufferedInputStream(raw);
@@ -140,10 +140,13 @@ public class MainActivity extends Activity {
                     ZipEntry e;
                     while ((e = zis.getNextEntry()) != null) {
                         String n = e.getName().toLowerCase(Locale.ROOT);
-                        if (!e.isDirectory() && (n.equals("activities.csv") || n.endsWith("/activities.csv"))) {
+                        if (e.isDirectory()) continue;
+                        if (data == null && (n.equals("activities.csv") || n.endsWith("/activities.csv"))) {
                             data = readAll(zis);
-                            break;
+                        } else if (chal == null && (n.equals("global_challenges.csv") || n.endsWith("/global_challenges.csv"))) {
+                            chal = readAll(zis);
                         }
+                        if (data != null && chal != null) break;
                     }
                     if (data == null) {
                         js("window.onNativeError&&window.onNativeError('noentry');");
@@ -155,7 +158,8 @@ public class MainActivity extends Activity {
             }
             // Keep a private copy so the activities are still here after the app restarts.
             saveCopy(data);
-            sendToJs(name, data, false);
+            saveChal(chal);
+            sendToJs(name, data, chal, false);
         } catch (Throwable t) {
             js("window.onNativeError&&window.onNativeError('read');");
         }
@@ -302,13 +306,42 @@ public class MainActivity extends Activity {
         } catch (Throwable ignored) { }
     }
 
-    private void sendToJs(String name, byte[] data, boolean fromSaved) {
-        String b64 = Base64.encodeToString(data, Base64.NO_WRAP);
-        js("window.__nx='';");
+    private File chalFile() {
+        return new File(getFilesDir(), "challenges.csv");
+    }
+
+    /** The challenges file is optional. A new export without one clears the old copy. */
+    private void saveChal(byte[] chal) {
+        try {
+            File dst = chalFile();
+            if (chal == null || chal.length == 0) {
+                if (dst.exists()) //noinspection ResultOfMethodCallIgnored
+                    dst.delete();
+                return;
+            }
+            File tmp = new File(getFilesDir(), "challenges.csv.tmp");
+            try (FileOutputStream os = new FileOutputStream(tmp)) {
+                os.write(chal);
+                os.getFD().sync();
+            }
+            if (dst.exists() && !dst.delete()) return;
+            //noinspection ResultOfMethodCallIgnored
+            tmp.renameTo(dst);
+        } catch (Throwable ignored) { }
+    }
+
+    private void sendVar(String var, byte[] data) {
+        String b64 = data == null ? "" : Base64.encodeToString(data, Base64.NO_WRAP);
+        js("window." + var + "='';");
         final int step = 300000;
         for (int i = 0; i < b64.length(); i += step) {
-            js("window.__nx+='" + b64.substring(i, Math.min(b64.length(), i + step)) + "';");
+            js("window." + var + "+='" + b64.substring(i, Math.min(b64.length(), i + step)) + "';");
         }
+    }
+
+    private void sendToJs(String name, byte[] data, byte[] chal, boolean fromSaved) {
+        sendVar("__nc", chal);
+        sendVar("__nx", data);
         js("window.onNativeExport(" + JSONObject.quote(name) + "," + fromSaved + ");");
     }
 
@@ -316,7 +349,11 @@ public class MainActivity extends Activity {
         try (InputStream in = new FileInputStream(savedFile())) {
             byte[] data = readAll(in);
             if (data.length == 0) throw new Exception("empty");
-            sendToJs("activities.csv", data, true);
+            byte[] chal = null;
+            try (InputStream cin = new FileInputStream(chalFile())) {
+                chal = readAll(cin);
+            } catch (Throwable ignored) { }
+            sendToJs("activities.csv", data, chal, true);
         } catch (Throwable t) {
             js("window.onNativeError&&window.onNativeError('nosaved');");
         }
@@ -338,6 +375,8 @@ public class MainActivity extends Activity {
         public void clearSaved() {
             //noinspection ResultOfMethodCallIgnored
             savedFile().delete();
+            //noinspection ResultOfMethodCallIgnored
+            chalFile().delete();
         }
 
         @JavascriptInterface
