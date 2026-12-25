@@ -21,10 +21,37 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.14.3'
 
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
+
+      # Builds the Play Store bundle. With the UPLOAD_KEYSTORE_B64 secret it is signed with your upload key and
+      # kept as a private workflow artifact. Without it, a throwaway key is used only to prove the bundle builds.
+      - name: Build release bundle
+        env:
+          KS_B64: ${{ secrets.UPLOAD_KEYSTORE_B64 }}
+          UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
+          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "REAL_KEY=1" >> "$GITHUB_ENV"
+          else
+            export UPLOAD_STORE_PASSWORD=throwaway UPLOAD_KEY_ALIAS=throwaway UPLOAD_KEY_PASSWORD=throwaway
+            keytool -genkeypair -keystore "$RUNNER_TEMP/upload.jks" -storepass throwaway -keypass throwaway \
+              -alias throwaway -keyalg RSA -keysize 2048 -validity 10 -dname "CN=ci check"
+          fi
+          export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          gradle bundleRelease --no-daemon
+          cp app/build/outputs/bundle/release/app-release.aab SixMile.aab
+
+      - uses: actions/upload-artifact@v4
+        if: env.REAL_KEY == '1'
+        with:
+          name: SixMile-play-bundle
+          path: SixMile.aab
 
       - name: Name the APK
         run: cp app/build/outputs/apk/debug/app-debug.apk SixMile.apk
