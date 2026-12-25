@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace 'app.sixmile'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "app.sixmile"
         minSdk 29
-        targetSdk 34
-        versionCode 11
-        versionName "1.10"
+        targetSdk 36
+        versionCode 12
+        versionName "1.11"
     }
 
     signingConfigs {
@@ -23,9 +23,23 @@ android {
         }
     }
 
+    // The Play upload key is never stored in the repository. CI passes it in through environment variables.
+    signingConfigs {
+        upload {
+            def ks = System.getenv('UPLOAD_KEYSTORE')
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('UPLOAD_STORE_PASSWORD')
+                keyAlias System.getenv('UPLOAD_KEY_ALIAS')
+                keyPassword System.getenv('UPLOAD_KEY_PASSWORD')
+            }
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
+            if (System.getenv('UPLOAD_KEYSTORE')) signingConfig signingConfigs.upload
         }
     }
 
