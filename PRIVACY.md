@@ -10,7 +10,7 @@ Last updated: 25 December 2026
 
 **Videos.** Recap videos are made on the phone. They are saved to the Movies/SixMile folder only when you tap Save, or handed to Instagram or another app when you tap Post or Share. What that app does with the video is covered by its own policy.
 
-**Deleting your data.** Tap "Clear saved activities" in the app, or clear the app's storage or uninstall it in Android settings. Videos you saved stay in your gallery until you delete them.
+**Deleting your data.** Clear the app's storage or uninstall it in Android settings. Loading a new export replaces the saved one. Videos you saved stay in your gallery until you delete them.
 
 **Children.** The app is not directed at children and collects nothing from anyone.
 
