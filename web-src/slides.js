@@ -179,6 +179,32 @@ function buildSlides(D){
     }});
   }
 
+  /* ===== year on year, same months in both years ===== */
+  if(D.yoy){
+    const Y=D.yoy,C=Y.cur,P=Y.prev,pn=String(Y.py),cn=String(D.year);
+    const rs=[];
+    if(hasD&&P.dist>0&&C.dist>0)rs.push(['Distance',C.dist,P.dist,v=>distStr(v,U)+' '+U.u]);
+    rs.push(['Time',C.time,P.time,v=>hm(v)]);
+    rs.push(['Activities',C.n,P.n,v=>num(v)]);
+    const lead=rs[0],dl=lead[2]>0?(lead[1]-lead[2])/lead[2]:0;
+    const span=(Y.m0===0&&Y.m1===11)?'Full year compared':'Compared over '+MONL[Y.m0].slice(0,3)+' to '+MONL[Y.m1].slice(0,3);
+    S.push({id:'yoy',draw:(c,th)=>{
+      const R=head(c,th,(dl>=0?'+':'-')+Math.round(Math.abs(dl)*100)+'%',lead[0].toLowerCase()+' vs '+pn,span);
+      const gap=16,bh=Math.min(196,(R.y1-R.y0-gap*(rs.length-1))/rs.length),maxW=480;
+      rs.forEach((r,i)=>{
+        const y=R.y0+i*(bh+gap),mx=Math.max(r[1],r[2],1e-9);
+        tile(c,LX,y,CW,bh,th.tile);
+        T(c,r[0],LX+32,y+50,{size:34,w:700,c:th.fg});
+        [[r[1],cn,true],[r[2],pn,false]].forEach((b,k)=>{
+          const by=y+76+k*46,bw=Math.max(14,b[0]/mx*maxW);
+          T(c,b[1],LX+32,by+22,{size:28,w:500,c:th.mute});
+          pill(c,LX+118,by+4,bw,20,b[2]?th.ac:th.art1);
+          T(c,r[3](b[0]),LX+118+bw+16,by+25,{size:30,w:b[2]?700:500,c:th.fg});
+        });
+      });
+    }});
+  }
+
   /* ===== streak ===== */
   if(st.streak.len>=2){
     const sk=st.streak,sd=new Date(sk.start*864e5),ed=new Date(sk.end*864e5);
@@ -409,7 +435,7 @@ function buildSlides(D){
   }});
 
   /* the eyebrow above each headline, and the world each slide lives in; neighbours never match */
-  const EBS={days:'Days on the move',distance:'Distance covered',time:'Time moving',sports:'Top sport',top5:'Longest efforts',months:'Month by month',compare:'Against last month',weeks:'Week by week',streak:'Longest streak',rhythm:'Daily rhythm',fitness:'Fitness curve',effort:'Relative Effort',hr:'Heart rate',climb:'Elevation',highlights:'Best moments',trophies:'Trophy case',gear:'Your gear',persona:'Your persona'};
+  const EBS={days:'Days on the move',distance:'Distance covered',time:'Time moving',sports:'Top sport',top5:'Longest efforts',months:'Month by month',compare:'Against last month',weeks:'Week by week',streak:'Longest streak',rhythm:'Daily rhythm',fitness:'Fitness curve',effort:'Relative Effort',hr:'Heart rate',climb:'Elevation',highlights:'Best moments',trophies:'Trophy case',yoy:'Year on year',gear:'Your gear',persona:'Your persona'};
   let w=-1;
   S.forEach(s=>{
     const d=s.draw;s.draw=(c,th)=>{EB=EBS[s.id]||'';d(c,th)};

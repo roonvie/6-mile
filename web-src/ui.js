@@ -85,6 +85,18 @@ async function render(){
       if((useD?pst.dist:pst.time)>0){D.prev=pst;D.pm=pm}
     }
   }
+  if(!D.isMonth){
+    /* compare like with like: only the months both years cover */
+    const pl=base.filter(a=>a.y===S.year-1);
+    if(pl.length){
+      const m0=Math.min(...pl.map(a=>a.m)),m1=Math.min(D.partial?D.mspan-1:11,Math.max(...pl.map(a=>a.m)));
+      const inR=a=>a.m>=m0&&a.m<=m1,cl=L.filter(inR),pl2=pl.filter(inR);
+      if(cl.length&&pl2.length){
+        const cs=stats(cl,S.year,null),ps=stats(pl2,S.year-1,null);
+        if((cs.dist>0&&ps.dist>0)||(cs.time>0&&ps.time>0))D.yoy={cur:cs,prev:ps,py:S.year-1,m0,m1};
+      }
+    }
+  }
   D.chal=S.type?[]:S.chal.filter(x=>x.done&&x.y===S.year&&(S.month==null||x.m===S.month));
   const slides=buildSlides(D),n=slides.length;
   cur={slides,D,n};
@@ -175,7 +187,7 @@ async function exportVideo(list,o){
   return ok;
 }
 const vidName=i=>'SixMile_'+S.year+(S.month!=null?'-'+pad2(S.month+1):'')+(S.type?'_'+S.type.replace(/\W+/g,''):'')+(i==null?'_story':'_'+pad2(i+1))+'.mp4';
-function lock(on){['vSave','vShare','saveAll'].forEach(id=>{const b=$(id);if(b)b.disabled=on});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
+function lock(on){['vSave','vShare','saveAll','saveQuick'].forEach(id=>{const b=$(id);if(b)b.disabled=on});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
 /* the Post button on each card: render that slide as a video and hand it to Instagram */
 function postSlide(i,btn){
   if(busy)return;
@@ -280,7 +292,7 @@ function setActs(acts,sample,note){
   S.acts=acts;S.sample=sample;
   if($('clearSaved'))$('clearSaved').hidden=sample||!AND||!AND.hasSaved;
   const ys=yearsOf();S.year=ys[0];S.month=null;S.type=null;
-  if(sample)showMsg('Showing example data, not your activities. Load your export to see your own year.');
+  if(sample)showMsg('');
   else showMsg(note||('Loaded '+num(acts.length)+' activities, '+(ys.length>1?ys[ys.length-1]+' to '+ys[0]:ys[0])+'.'));
   buildControls();schedule();
 }
@@ -307,7 +319,7 @@ $('name').addEventListener('input',e=>{S.name=e.target.value;store.set('sm-name'
 
 /* Android app bridge */
 if(AND){
-  $('saveAll').hidden=false;
+  $('saveAll').hidden=false;$('saveQuick').hidden=false;
   document.querySelector('label[for="file"]').addEventListener('click',e=>{e.preventDefault();showMsg('Choose your export…');AND.pickExport()});
   window.onNativeExport=function(name,fromSaved){
     try{
@@ -325,17 +337,19 @@ if(AND){
       else showMsg(errMsg(e.message),true);
     }
   };
-  window.onNativeError=function(code){if(code==='nosaved'){setActs(sampleActs(),true);return}if(code==='cancel'){showMsg(S.sample?'Showing example data, not your activities. Load your export to see your own year.':'Loaded '+num(S.acts.length)+' activities.');return}showMsg(errMsg(code),true)};
-  $('clearSaved').addEventListener('click',()=>{AND.clearSaved();S.chal=[];setActs(sampleActs(),true);showMsg('Saved activities cleared. Showing example data.')});
-  $('saveAll').addEventListener('click',()=>{
+  window.onNativeError=function(code){if(code==='nosaved'){setActs(sampleActs(),true);return}if(code==='cancel'){showMsg('');return}showMsg(errMsg(code),true)};
+  $('clearSaved').addEventListener('click',()=>{AND.clearSaved();S.chal=[];setActs(sampleActs(),true);showMsg('')});
+  const reel=(btn,w,h,q,suffix,done)=>{
     if(!imgs.length||imgs.length<document.querySelectorAll('.slide').length)return;
     lock(true);
-    exportVideo(imgs.map((_,i)=>i),{w:1080,h:1920,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null),q:.84,mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
+    exportVideo(imgs.map((_,i)=>i),{w,h,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null).replace('.mp4',suffix+'.mp4'),q,mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
       lock(false);
-      if(ok)flash($('saveAll'));
-      $('hint').textContent=ok?'Saved the full story video to Movies/SixMile.':'Could not make the video. Check that storage is not full.';
+      if(ok)flash(btn);
+      $('hint').textContent=ok?done:'Could not make the video. Check that storage is not full.';
     });
-  });
+  };
+  $('saveAll').addEventListener('click',()=>reel($('saveAll'),1080,1920,.84,'','Saved the full story video to Movies/SixMile.'));
+  $('saveQuick').addEventListener('click',()=>reel($('saveQuick'),720,1280,.84,'_720p','Saved the 720p story video to Movies/SixMile.'));
 }
 
 S.name=store.get('sm-name')||'';$('name').value=S.name;

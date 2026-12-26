@@ -86,6 +86,8 @@ Open the folder in Android Studio and run the `app` configuration, or run `gradl
 
 Every slide is a five second clip at 30 frames per second. Numbers count up, track lanes draw themselves in, bars grow, and the background drifts. Tap a slide to watch it, then:
 
+- **Year on year** slide compares your year with the year before, using only the months both years cover.
+- **Save a quicker 720p version** makes the full story video at 720x1280, which renders faster than the 1080x1920 one.
 - **Trophy case** slide shows a badge for every challenge you finished in the period. It reads `global_challenges.csv` from your export zip. The badges are original designs drawn by the app, one colour per month. The app is not affiliated with Strava.
 - **Post** on any slide card renders that slide as a 30 fps MP4 and opens Instagram straight away, no need to open the slide first
 - **Save video** writes an MP4 to Movies/SixMile
