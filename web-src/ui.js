@@ -187,7 +187,7 @@ async function exportVideo(list,o){
   return ok;
 }
 const vidName=i=>'SixMile_'+S.year+(S.month!=null?'-'+pad2(S.month+1):'')+(S.type?'_'+S.type.replace(/\W+/g,''):'')+(i==null?'_story':'_'+pad2(i+1))+'.mp4';
-function lock(on){['vSave','vShare','saveAll','saveQuick'].forEach(id=>{const b=$(id);if(b)b.disabled=on});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
+function lock(on){['vSave','vShare','saveAll'].forEach(id=>{const b=$(id);if(b)b.disabled=on});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
 /* the Post button on each card: render that slide as a video and hand it to Instagram */
 function postSlide(i,btn){
   if(busy)return;
@@ -290,7 +290,6 @@ $('vShare').addEventListener('click',()=>clipExport('share'));
 /* loading data */
 function setActs(acts,sample,note){
   S.acts=acts;S.sample=sample;
-  if($('clearSaved'))$('clearSaved').hidden=sample||!AND||!AND.hasSaved;
   const ys=yearsOf();S.year=ys[0];S.month=null;S.type=null;
   if(sample)showMsg('');
   else showMsg(note||('Loaded '+num(acts.length)+' activities, '+(ys.length>1?ys[ys.length-1]+' to '+ys[0]:ys[0])+'.'));
@@ -319,7 +318,7 @@ $('name').addEventListener('input',e=>{S.name=e.target.value;store.set('sm-name'
 
 /* Android app bridge */
 if(AND){
-  $('saveAll').hidden=false;$('saveQuick').hidden=false;
+  $('saveAll').hidden=false;
   document.querySelector('label[for="file"]').addEventListener('click',e=>{e.preventDefault();showMsg('Choose your export…');AND.pickExport()});
   window.onNativeExport=function(name,fromSaved){
     try{
@@ -338,7 +337,6 @@ if(AND){
     }
   };
   window.onNativeError=function(code){if(code==='nosaved'){setActs(sampleActs(),true);return}if(code==='cancel'){showMsg('');return}showMsg(errMsg(code),true)};
-  $('clearSaved').addEventListener('click',()=>{AND.clearSaved();S.chal=[];setActs(sampleActs(),true);showMsg('')});
   const reel=(btn,w,h,q,suffix,done)=>{
     if(!imgs.length||imgs.length<document.querySelectorAll('.slide').length)return;
     lock(true);
@@ -349,7 +347,6 @@ if(AND){
     });
   };
   $('saveAll').addEventListener('click',()=>reel($('saveAll'),1080,1920,.84,'','Saved the full story video to Movies/SixMile.'));
-  $('saveQuick').addEventListener('click',()=>reel($('saveQuick'),720,1280,.84,'_720p','Saved the 720p story video to Movies/SixMile.'));
 }
 
 S.name=store.get('sm-name')||'';$('name').value=S.name;
