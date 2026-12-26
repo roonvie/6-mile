@@ -91,7 +91,11 @@ h1{
 .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .grid2 .chip{width:100%;padding:0}
 .grid[hidden]{display:none}
-.opts summary{min-height:48px;display:flex;align-items:center;font:500 15px var(--body);cursor:pointer}
+.opts summary{min-height:48px;display:flex;align-items:center;gap:12px;font:500 15px var(--body);cursor:pointer;list-style:none}
+.opts summary::-webkit-details-marker{display:none}
+.chev{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line);position:relative;transition:transform .2s var(--ease)}
+.chev::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;border-right:2px solid var(--fg);border-bottom:2px solid var(--fg);transform:translate(-50%,-70%) rotate(45deg)}
+.opts[open] .chev{transform:rotate(180deg)}
 .optbody{display:grid;gap:16px;padding:6px 0 4px}
 .field{display:grid;gap:6px;font:500 14px var(--body);color:var(--muted)}
 input[type=text]{
@@ -220,13 +224,9 @@ input[type=text]{border-radius:14px}
   </header>
 
   <section class="source" aria-label="Your data">
-    <p class="status" id="srcMsg" role="status"></p>
-    <label class="btn big" for="file"><span class="l1">Load my Strava export</span></label>
-    <input id="file" type="file" accept=".zip,.csv,application/zip,text/csv" hidden>
+    <p class="status" id="srcMsg" role="status" hidden></p>
     <div class="links">
       <button class="link" id="howBtn" type="button" aria-expanded="false">How to get your export</button>
-      <button class="link" id="useSample" type="button" hidden>Use example data</button>
-      <button class="link" id="clearSaved" type="button" hidden>Clear saved data</button>
     </div>
     <div class="how" id="how" hidden>
       <ol>
@@ -237,6 +237,11 @@ input[type=text]{border-radius:14px}
       </ol>
       <p>Nothing is uploaded. The file is read on your phone.</p>
     </div>
+    <label class="btn big" for="file"><span class="l1">Load my Strava export</span></label>
+    <input id="file" type="file" accept=".zip,.csv,application/zip,text/csv" hidden>
+    <div class="links">
+      <button class="link" id="clearSaved" type="button" hidden>Clear saved data</button>
+    </div>
   </section>
 
   <section class="controls" aria-label="Pick a period">
@@ -244,7 +249,7 @@ input[type=text]{border-radius:14px}
     <div class="grid2" id="mode" role="group" aria-label="Recap length"></div>
     <div class="grid" id="months" role="group" aria-label="Month"></div>
     <details class="opts">
-      <summary>Sport, units and name</summary>
+      <summary><i class="chev" aria-hidden="true"></i><span>Sport, units and name</span></summary>
       <div class="optbody">
         <div class="chips" id="types" role="group" aria-label="Sport"></div>
         <div class="chips" role="group" aria-label="Units">
@@ -1281,7 +1286,8 @@ function buildControls(){
   $('uMi').setAttribute('aria-pressed',String(S.unit==='mi'));
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(render,100)}
-function showMsg(t,isErr){const p=$('srcMsg');p.textContent=t;p.className='status'+(isErr?' err':'')}
+/* only errors and in-progress notes are shown; the idle status lines were removed */
+function showMsg(t,isErr){const p=$('srcMsg'),show=!!isErr||/\u2026$/.test(t);p.textContent=show?t:'';p.hidden=!show;p.className='status'+(isErr?' err':'')}
 
 let cur=null;
 /* t is null for a finished still, or seconds into the slide for motion */
@@ -1519,7 +1525,6 @@ function setActs(acts,sample,note){
   S.acts=acts;S.sample=sample;
   if($('clearSaved'))$('clearSaved').hidden=sample||!AND||!AND.hasSaved;
   const ys=yearsOf();S.year=ys[0];S.month=null;S.type=null;
-  $('useSample').hidden=sample;
   if(sample)showMsg('Showing example data, not your activities. Load your export to see your own year.');
   else showMsg(note||('Loaded '+num(acts.length)+' activities, '+(ys.length>1?ys[ys.length-1]+' to '+ys[0]:ys[0])+'.'));
   buildControls();schedule();
@@ -1539,7 +1544,6 @@ async function readFile(f){
   }catch(e){showMsg(errMsg(e.message),true)}
 }
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)readFile(f);e.target.value=''});
-$('useSample').addEventListener('click',()=>setActs(sampleActs(),true));
 $('howBtn').addEventListener('click',()=>{const h=$('how');h.hidden=!h.hidden;$('howBtn').setAttribute('aria-expanded',String(!h.hidden))});
 $('uKm').addEventListener('click',()=>{S.unit='km';store.set('sm-unit','km');buildControls();schedule()});
 $('uMi').addEventListener('click',()=>{S.unit='mi';store.set('sm-unit','mi');buildControls();schedule()});
