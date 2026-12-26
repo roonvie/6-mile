@@ -8,13 +8,12 @@ const {chromium}=require('playwright');
   await p.addInitScript(c=>{window.__cleared=0;window.Android={pickExport(){},saveImage(){return true},hasSaved(){return !window.__cleared},
     loadSaved(){setTimeout(()=>{window.__nx=btoa(c);window.onNativeExport('activities.csv',true)},50)},clearSaved(){window.__cleared=1}}},csv);
   await p.goto(APP);
-  await p.waitForFunction(()=>/saved activities/.test(document.getElementById('srcMsg').textContent));
-  console.log('msg:',await p.textContent('#srcMsg'));
-  console.log('clear visible:',await p.isVisible('#clearSaved'),'| sample link visible:',await p.isVisible('#useSample'));
+  await p.waitForSelector('#clearSaved',{state:'visible'});
+  console.log('clear visible:',await p.isVisible('#clearSaved'),'| status line hidden:',await p.isHidden('#srcMsg'),'| sample link gone:',(await p.$('#useSample'))===null);
   await p.waitForFunction(()=>document.querySelectorAll('.slide.ready').length>=3,null,{timeout:60000});
   console.log('slides ready, first label:',await p.$$eval('.slide',a=>a.length));
   await p.click('#clearSaved');
-  console.log('after clear msg:',await p.textContent('#srcMsg'),'| clear visible:',await p.isVisible('#clearSaved'));
+  console.log('after clear, clear visible:',await p.isVisible('#clearSaved'));
   console.log('errors',JSON.stringify(errs));
   await b.close();
 })();

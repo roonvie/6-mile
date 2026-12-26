@@ -41,7 +41,8 @@ function buildControls(){
   $('uMi').setAttribute('aria-pressed',String(S.unit==='mi'));
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(render,100)}
-function showMsg(t,isErr){const p=$('srcMsg');p.textContent=t;p.className='status'+(isErr?' err':'')}
+/* only errors and in-progress notes are shown; the idle status lines were removed */
+function showMsg(t,isErr){const p=$('srcMsg'),show=!!isErr||/\u2026$/.test(t);p.textContent=show?t:'';p.hidden=!show;p.className='status'+(isErr?' err':'')}
 
 let cur=null;
 /* t is null for a finished still, or seconds into the slide for motion */
@@ -279,7 +280,6 @@ function setActs(acts,sample,note){
   S.acts=acts;S.sample=sample;
   if($('clearSaved'))$('clearSaved').hidden=sample||!AND||!AND.hasSaved;
   const ys=yearsOf();S.year=ys[0];S.month=null;S.type=null;
-  $('useSample').hidden=sample;
   if(sample)showMsg('Showing example data, not your activities. Load your export to see your own year.');
   else showMsg(note||('Loaded '+num(acts.length)+' activities, '+(ys.length>1?ys[ys.length-1]+' to '+ys[0]:ys[0])+'.'));
   buildControls();schedule();
@@ -299,7 +299,6 @@ async function readFile(f){
   }catch(e){showMsg(errMsg(e.message),true)}
 }
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)readFile(f);e.target.value=''});
-$('useSample').addEventListener('click',()=>setActs(sampleActs(),true));
 $('howBtn').addEventListener('click',()=>{const h=$('how');h.hidden=!h.hidden;$('howBtn').setAttribute('aria-expanded',String(!h.hidden))});
 $('uKm').addEventListener('click',()=>{S.unit='km';store.set('sm-unit','km');buildControls();schedule()});
 $('uMi').addEventListener('click',()=>{S.unit='mi';store.set('sm-unit','mi');buildControls();schedule()});
