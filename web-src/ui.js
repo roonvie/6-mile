@@ -12,6 +12,7 @@ function fontsReady(){
 }
 const yearsOf=()=>[...new Set(S.acts.map(a=>a.y))].sort((a,b)=>b-a);
 const inYear=()=>S.acts.filter(a=>a.y===S.year);
+const lastMonthOf=y=>{let m=-1;S.acts.forEach(a=>{if(a.y===y&&a.m>m)m=a.m});return m<0?0:m};
 
 function chip(label,pressed,onClick,opts){
   const b=document.createElement('button');
@@ -24,9 +25,12 @@ function chip(label,pressed,onClick,opts){
 function buildControls(){
   const ys=yearsOf(),yr=inYear();
   const yEl=$('years');yEl.innerHTML='';yEl.hidden=ys.length<2;
-  ys.forEach(y=>yEl.appendChild(chip(String(y),y===S.year,()=>{S.year=y;S.month=null;buildControls();schedule()})));
+  ys.forEach(y=>yEl.appendChild(chip(String(y),y===S.year,()=>{S.year=y;if(S.month!=null)S.month=lastMonthOf(y);buildControls();schedule()})));
   const mo=$('months');mo.innerHTML='';
-  mo.appendChild(chip('Whole year',S.month==null,()=>{S.month=null;buildControls();schedule()},{cls:'span'}));
+  const md=$('mode');md.innerHTML='';
+  md.appendChild(chip('Year',S.month==null,()=>{S.month=null;buildControls();schedule()}));
+  md.appendChild(chip('Month',S.month!=null,()=>{if(S.month==null)S.month=lastMonthOf(S.year);buildControls();schedule()}));
+  mo.hidden=S.month==null;
   MON.forEach((m,i)=>mo.appendChild(chip(m[0]+m.slice(1).toLowerCase(),S.month===i,()=>{S.month=i;buildControls();schedule()},{disabled:!yr.some(a=>a.m===i)})));
   const counts={};yr.forEach(a=>{counts[a.type]=(counts[a.type]||0)+1});
   if(S.type&&!counts[S.type])S.type=null;
