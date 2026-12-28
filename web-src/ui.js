@@ -106,6 +106,7 @@ async function render(){
     b.setAttribute('aria-label','Open slide '+(i+1)+' of '+n);deck.appendChild(b);return b;
   });
   idx=0;$('count').textContent='Making slides';
+  if(AND)$('reelInfo').textContent='';
   await fontsReady();
   for(let i=0;i<n;i++){
     if(my!==gen)return;
@@ -117,6 +118,7 @@ async function render(){
     const im=new Image();im.alt='';im.src=src;cards[i].appendChild(im);
     cards[i].tabIndex=0;cards[i].onclick=()=>openView(i,cards[i]);
     cards[i].onkeydown=e=>{if(e.target===cards[i]&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openView(i,cards[i])}};
+    if(AND){const pk=document.createElement('button');pk.type='button';pk.className='pick';pk.onclick=e=>{e.stopPropagation();toggleOff(i)};cards[i].appendChild(pk)}
     const pb=document.createElement('button');pb.type='button';pb.className='post';pb.textContent='Post';pb.setAttribute('aria-label','Post slide '+(i+1)+' to Instagram');
     pb.onclick=e=>{e.stopPropagation();postSlide(i,pb)};cards[i].appendChild(pb);
     requestAnimationFrame(()=>cards[i].classList.add('ready'));
@@ -124,7 +126,7 @@ async function render(){
     await tick();
   }
   if(my!==gen)return;
-  updateCount();
+  updateCount();updateReel();
 }
 
 /* strip navigation */
@@ -144,7 +146,7 @@ $('prev').addEventListener('click',()=>goto(idx-1));
 $('next').addEventListener('click',()=>goto(idx+1));
 
 /* motion: the viewer plays the slide live, the exporter renders the same frames one by one */
-const CLIP_DUR=5,CLIP_FPS=30,REEL_DUR=4.2,REEL_FPS=30;
+const CLIP_DUR=5,CLIP_FPS=30,REEL_DUR=3.8,REEL_FPS=30;
 let playRaf=0,playGen=0,busy=false;
 function stopPlay(){cancelAnimationFrame(playRaf);playGen++}
 function playView(){
@@ -167,19 +169,26 @@ async function exportVideo(list,o){
   if(busy)return false;
   busy=true;stopPlay();
   const cv=document.createElement('canvas');cv.width=o.w;cv.height=o.h;
-  const c=cv.getContext('2d',{alpha:false}),sc=o.w/W,per=Math.round(o.dur*o.fps),total=per*list.length;
-  let k=0,ok=false;
+  const c=cv.getContext('2d',{alpha:false}),sc=o.w/W;
+  /* a slide may carry its own length (the hook is short); the rest use o.dur */
+  const durs=list.map(i=>(cur.slides[i]&&cur.slides[i].dur)||o.dur),pers=durs.map(d=>Math.round(d*o.fps)),total=pers.reduce((a,b)=>a+b,0);
+  let k=0,ok=false;const t0=performance.now();
   try{
     if(!AND.videoBegin(o.w,o.h,o.fps,o.name))throw new Error('begin');
-    for(const i of list){
+    for(let n=0;n<list.length;n++){
+      const i=list[n],dur=durs[n],per=pers[n];
       for(let f=0;f<per;f++){
-        c.setTransform(sc,0,0,sc,0,0);AN.dur=o.dur;paint(c,i,Math.min(f/o.fps,o.dur-.02));
+        c.setTransform(sc,0,0,sc,0,0);AN.dur=dur;paint(c,i,Math.min(f/o.fps,dur-.02));
         if(!AND.videoFrame(cv.toDataURL('image/jpeg',o.q||.88).slice(23)))throw new Error('frame');
         k++;
-        if(k%4===0){o.msg('Making video '+Math.round(k/total*100)+'%');await new Promise(r=>setTimeout(r,0))}
+        if(k%4===0){
+          const p=k/total,el=(performance.now()-t0)/1000;
+          o.msg('Making video '+Math.round(p*100)+'%',p,p>.04?Math.max(0,el/p-el):null);
+          await new Promise(r=>setTimeout(r,0));
+        }
       }
     }
-    o.msg('Finishing video');
+    o.msg('Finishing video',1,0);
     await new Promise(r=>setTimeout(r,30));
     ok=!!AND.videoEnd(o.mode);
   }catch(e){try{AND.videoAbort()}catch(_){}ok=false}
@@ -187,7 +196,33 @@ async function exportVideo(list,o){
   return ok;
 }
 const vidName=i=>'SixMile_'+S.year+(S.month!=null?'-'+pad2(S.month+1):'')+(S.type?'_'+S.type.replace(/\W+/g,''):'')+(i==null?'_story':'_'+pad2(i+1))+'.mp4';
-function lock(on){['vSave','vShare','saveAll'].forEach(id=>{const b=$(id);if(b)b.disabled=on});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
+/* which slides go into the full story video; a left-out slide stays in the deck */
+let OFF=new Set();try{OFF=new Set(JSON.parse(store.get('sm-off')||'[]'))}catch(_){}
+const slideDur=i=>(cur&&cur.slides[i]&&cur.slides[i].dur)||REEL_DUR;
+const reelList=()=>cur?cur.slides.map((s,i)=>i).filter(i=>!OFF.has(cur.slides[i].id)):[];
+const fmtSecs=s=>s<60?Math.round(s)+' s':Math.floor(s/60)+' min '+String(Math.round(s%60)).padStart(2,'0')+' s';
+const DEF_HINT='Tap Post on any slide to send it to Instagram as a video. Tap the slide itself to watch it or save it.';
+let hintTimer=0;
+function setHint(t,back){clearTimeout(hintTimer);$('hint').textContent=t;if(back)hintTimer=setTimeout(()=>{$('hint').textContent=DEF_HINT},back)}
+function updateReel(){
+  if(!cur||!AND)return;
+  const L=reelList(),n=cur.n,secs=L.reduce((a,i)=>a+slideDur(i),0);
+  document.querySelectorAll('.slide').forEach((el,i)=>{
+    const on=!OFF.has(cur.slides[i].id),pk=el.querySelector('.pick');
+    el.classList.toggle('off',!on);
+    if(pk){pk.textContent=on?'In video':'Left out';pk.setAttribute('aria-pressed',String(on));pk.setAttribute('aria-label',(on?'Leave slide ':'Put slide ')+(i+1)+(on?' out of the video':' back in the video'))}
+  });
+  $('reelInfo').textContent=L.length?(L.length===n?n+' slides in the video, '+fmtSecs(secs)+'.':L.length+' of '+n+' slides in the video, '+fmtSecs(secs)+'.')+' Tap In video on a slide to leave it out.':'No slides are in the video. Tap Left out on a slide to put it back.';
+  const b=$('saveAll');
+  if(!b.classList.contains('prog'))b.querySelector('.l1').textContent=L.length===n?'Save the full story video':'Save your story video';
+  b.disabled=busy||!L.length;
+}
+function toggleOff(i){
+  const id=cur.slides[i].id;
+  if(OFF.has(id))OFF.delete(id);else OFF.add(id);
+  store.set('sm-off',JSON.stringify([...OFF]));updateReel();
+}
+function lock(on){['vSave','vShare','saveAll'].forEach(id=>{const b=$(id);if(b)b.disabled=on||(id==='saveAll'&&!reelList().length)});document.querySelectorAll('.slide .post').forEach(b=>{b.disabled=on})}
 /* the Post button on each card: render that slide as a video and hand it to Instagram */
 function postSlide(i,btn){
   if(busy)return;
@@ -337,16 +372,22 @@ if(AND){
     }
   };
   window.onNativeError=function(code){if(code==='nosaved'){setActs(sampleActs(),true);return}if(code==='cancel'){showMsg('');return}showMsg(errMsg(code),true)};
-  const reel=(btn,w,h,q,suffix,done)=>{
+  const reel=()=>{
     if(!imgs.length||imgs.length<document.querySelectorAll('.slide').length)return;
-    lock(true);
-    exportVideo(imgs.map((_,i)=>i),{w,h,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null).replace('.mp4',suffix+'.mp4'),q,mode:'save',msg:t=>{$('hint').textContent=t}}).then(ok=>{
-      lock(false);
+    const list=reelList();if(!list.length)return;
+    const btn=$('saveAll'),l1=btn.querySelector('.l1');
+    lock(true);btn.classList.add('prog');btn.style.setProperty('--p','0%');
+    exportVideo(list,{w:1080,h:1920,fps:REEL_FPS,dur:REEL_DUR,name:vidName(null),q:.84,mode:'save',msg:(t,p,eta)=>{
+      l1.textContent=t;btn.style.setProperty('--p',Math.round((p||0)*100)+'%');
+      setHint(eta==null?'Making your video. Keep the app open and the screen on.':(eta>1?'Making your video. About '+fmtSecs(Math.max(5,Math.round(eta/5)*5))+' left. Keep the app open.':'Almost done.'));
+    }}).then(ok=>{
+      btn.classList.remove('prog');btn.style.removeProperty('--p');
+      lock(false);updateReel();
       if(ok)flash(btn);
-      $('hint').textContent=ok?done:'Could not make the video. Check that storage is not full.';
+      setHint(ok?'Saved to Movies/SixMile.':'Could not make the video. Check that storage is not full.',ok?5000:8000);
     });
   };
-  $('saveAll').addEventListener('click',()=>reel($('saveAll'),1080,1920,.84,'','Saved the full story video to Movies/SixMile.'));
+  $('saveAll').addEventListener('click',reel);
 }
 
 S.name=store.get('sm-name')||'';$('name').value=S.name;

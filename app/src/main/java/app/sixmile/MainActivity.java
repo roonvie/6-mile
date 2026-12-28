@@ -22,6 +22,7 @@ import android.provider.OpenableColumns;
 import android.util.Base64;
 import android.view.Surface;
 import android.view.WindowInsets;
+import android.view.WindowManager;
 import android.window.OnBackInvokedCallback;
 import android.window.OnBackInvokedDispatcher;
 import android.webkit.JavascriptInterface;
@@ -304,7 +305,16 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** Keeps the screen on while a video is being made, so the phone does not sleep part way. */
+    private void keepAwake(boolean on) {
+        runOnUiThread(() -> {
+            if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+    }
+
     private void vrelease() {
+        keepAwake(false);
         vstopWorker(false);
         try { if (vbmp != null) vbmp.recycle(); } catch (Throwable t) { }
         vbmp = null;
@@ -438,6 +448,7 @@ public class MainActivity extends Activity {
                 venc.start();
                 vmux = new MediaMuxer(vfile.getAbsolutePath(), MediaMuxer.OutputFormat.MUXER_OUTPUT_MPEG_4);
                 vstartWorker();
+                keepAwake(true);
                 return true;
             } catch (Throwable t) {
                 vrelease();

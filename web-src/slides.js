@@ -13,6 +13,28 @@ function buildSlides(D){
   const plural=(n,a,b)=>n===1?a:b;
   const hrs1=h=>h>=100?num(h):num(h,1);
 
+  /* ===== the hook: one huge number that is on screen from the first frame and counts up at once; short on purpose ===== */
+  {
+    const fig=hasD?distStr(st.dist,U):hrs1(st.time/3600),unit=hasD?U.name:'hours';
+    const mar=st.dist/MARATHON;
+    const sub=hasD&&mar>=1?'That is '+num(mar,mar>=10?0:1)+' '+(Math.round(mar*10)/10===1?'marathon':'marathons')+' of moving.':num(st.n)+' '+plural(st.n,'activity','activities')+(D.isMonth?' this month.':' this year.');
+    S.push({id:'hook',dur:2.6,th:TH.wine,draw:(c,th)=>{
+      let size=400;const wide=fig.replace(/\d/g,'8');while(size>150&&mw(c,wide,size,800,-.03,true)>CW-20)size-=10;
+      const was=AN.hold;AN.hold=true;
+      T(c,figText(fig),LX,930,{size,w:800,tr:-.03,c:th.fg,d:true});
+      AN.hold=was;
+      T(c,unit,LX,1040,{size:100,w:800,tr:-.02,c:th.ac,d:true,maxW:CW});
+      T(c,sub,LX,1112,{size:40,w:500,c:th.mute,maxW:CW});
+      const cy=1400,ow=CW,oh=330,pg=gr(0,.1,1.7);
+      for(let k=0;k<2;k++){
+        const w=ow-k*70,h=oh-k*70,len=stadLen(w,h),p=pg;
+        if(p<=.004)continue;
+        stad(c,CX,cy,w,h,false);c.save();c.setLineDash([len*p,len*2]);c.lineWidth=k?12:16;c.lineCap='round';c.strokeStyle=k?th.ac:'rgba(255,255,255,.88)';c.stroke();c.restore();
+      }
+      if(pg>.004&&pg<.999){const p=stadPt(CX,cy,ow,oh,pg-(ow-oh)/2/stadLen(ow,oh));c.beginPath();c.arc(p.x,p.y,17,0,Math.PI*2);c.fillStyle='#fff';c.fill();c.lineWidth=6;c.strokeStyle=th.g[1];c.stroke()}
+    }});
+  }
+
   /* ===== front page: six track lanes drawn in one after another, the period in the infield ===== */
   S.push({id:'cover',cover:true,th:TH.dusk,draw:(c,th)=>{
     eyebrow(c,th,'6 Mile Wrapped, '+D.year);
@@ -435,10 +457,11 @@ function buildSlides(D){
   }});
 
   /* the eyebrow above each headline, and the world each slide lives in; neighbours never match */
-  const EBS={days:'Days on the move',distance:'Distance covered',time:'Time moving',sports:'Top sport',top5:'Longest efforts',months:'Month by month',compare:'Against last month',weeks:'Week by week',streak:'Longest streak',rhythm:'Daily rhythm',fitness:'Fitness curve',effort:'Relative Effort',hr:'Heart rate',climb:'Elevation',highlights:'Best moments',trophies:'Trophy case',yoy:'Year on year',gear:'Your gear',persona:'Your persona'};
+  const EBS={days:'Days on the move',distance:'Distance covered',time:'Time moving',sports:'Top sport',top5:'Longest efforts',months:'Month by month',compare:'Against last month',weeks:'Week by week',streak:'Longest streak',rhythm:'Daily rhythm',fitness:'Fitness curve',effort:'Relative Effort',hr:'Heart rate',climb:'Elevation',highlights:'Best moments',trophies:'Trophy case',yoy:'Year on year',hook:(D.isMonth?MONL[D.month]:String(D.year))+' in one number',gear:'Your gear',persona:'Your persona'};
   let w=-1;
   S.forEach(s=>{
     const d=s.draw;s.draw=(c,th)=>{EB=EBS[s.id]||'';d(c,th)};
+    if(s.id==='hook')return;
     if(s.id==='cover'||s.id==='summary'){s.th=TH.dusk;return}
     w=(w+1)%WORLDS.length;s.th=TH[WORLDS[w]];
   });

@@ -92,6 +92,9 @@ Every slide is a five second clip at 30 frames per second. Numbers count up, tra
 - **Save video** writes an MP4 to Movies/SixMile
 - **Share to Instagram** saves it and opens Instagram (or the share sheet if Instagram is not installed)
 - **Save the full story video** on the main screen joins every slide into one reel of about 70 seconds at the full 1080 by 1920
+- The reel opens with a short **hook** slide: one huge number that counts up from the first frame.
+- **In video / Left out** on each slide card chooses which slides go into the reel. The page shows the slide count and running time, and remembers the choice.
+- While the reel is made, the button fills as a progress bar, the line below shows the time left, and the screen stays on.
 
 The page draws each frame on a canvas and hands it to the app, which encodes H.264 with the phone's own encoder. Nothing is uploaded.
 
