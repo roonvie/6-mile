@@ -26,7 +26,7 @@ const csv=process.env.REAL_CSV&&fs.existsSync(process.env.REAL_CSV)?fs.readFileS
   const shot=async n=>{await p.waitForTimeout(350);await p.screenshot({path:'out/'+n+'.png'})};
   await shot('home');
   await p.evaluate(()=>window.scrollTo(0,700));await shot('home2');
-  await p.click('#feed .act');await shot('detail');
+  await p.click('#feed .act:has(svg.th2)');await shot('detail');
   await p.evaluate(()=>document.getElementById('sheet').scrollTo(0,900));await shot('detail2');
   await p.evaluate(()=>document.getElementById('sheet').scrollTo(0,2000));await shot('detail3');
   await p.click('[data-gpx="share"]');console.log('gpx sent',await p.evaluate(()=>JSON.stringify(window.__sent)));

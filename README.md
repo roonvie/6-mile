@@ -27,7 +27,7 @@ Four tabs, with Story at the bottom left:
 
 - **Story** is the recap: yearly and monthly story slides, exported as video.
 - **Home** shows this week, last week, gear alerts and a feed of your activities. Tap one for its page: stats, route, elevation, splits per kilometer or mile and best efforts.
-- **Record** tracks a run, walk, ride or hike with GPS, even with the screen off. It also shows the song playing in Echo Music or any other music app, with play, pause and skip, and can import a GPX file.
+- **Record** tracks a run, walk, ride or hike with GPS, even with the screen off. It also has play, pause and skip buttons for Echo Music or any other music app, and can import a GPX file.
 - **You** holds personal records, weekly, monthly and yearly goals, gear mileage with replace-soon warnings, a calendar of the last 26 weeks, weekly totals and settings.
 
 Recorded activities join your Strava export in the recap. Maps need the internet, so routes are drawn as lines.

@@ -8,7 +8,7 @@ Last updated: 29 December 2026
 
 **Location.** If you tap Record, 6 Mile asks for your location and reads GPS only while a recording is running. A notification shows while it records. The route, distance, time and elevation are stored in the app's private storage and are never sent anywhere. Location is not used when you are not recording.
 
-**Music.** If you turn on Notification access for 6 Mile in Android settings, the Record screen can show which song is playing and send play, pause and skip to your music app. It reads only the song title, artist and playback state of the media player, and does not read or keep any other notification. You can turn this off in Android settings at any time.
+**Music.** The Record screen can send play, pause and skip to whatever music app you use, such as Echo Music. It does not read what is playing and does not need any special permission.
 
 **GPX files.** When you tap Send to Strava or Save GPX file, 6 Mile writes a GPX file to Downloads/SixMile and hands it to Strava or the app you pick. When you import a GPX file, it is read on the phone. What the receiving app does with the file is covered by its own policy.
 
