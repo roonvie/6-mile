@@ -94,7 +94,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(false);
         // OpenStreetMap asks apps to identify themselves when loading map tiles.
-        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.20 (+https://github.com/roonvie/6-mile)");
+        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.21 (+https://github.com/roonvie/6-mile)");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
