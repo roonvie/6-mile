@@ -5,7 +5,7 @@ Checklist, in order. Policies change, so read the linked Google pages before you
 ## What the code already does
 - Targets Android 16 (API 36), which new apps and updates must do from 31 August 2026.
 - Builds a release bundle (`.aab`) on every push. It is kept as a private workflow artifact when your upload key is set.
-- No internet permission, no data leaves the phone. Location (GPS recording) are used on the device only. In the Data safety form, location is processed on the device and not collected or shared; check the form's current wording before you answer.
+- Internet permission is used only to load OpenStreetMap map tiles. Activities and routes stay on the phone; location (GPS recording) is used on the device only. In the Data safety form, location is processed on the device and not collected or shared, but the tile requests send the IP address and the map area to OpenStreetMap, so check the form's current wording and answer that honestly. Keep the "© OpenStreetMap contributors" attribution visible on maps, and link the privacy policy that mentions the map tiles.
 - No Strava logos, badges or partner logos. Challenge badges are original designs drawn in code.
 
 ## One-time: make an upload key (keep it private, never commit it)

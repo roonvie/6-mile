@@ -21,6 +21,7 @@ const csv=process.env.REAL_CSV&&fs.existsSync(process.env.REAL_CSV)?fs.readFileS
       shareGpx(n,x,m){window.__sent.push([n,x.length,m]);return true},pickGpx(){},
       musicAccess(){return true},musicOpenAccessSettings(){},musicNow(){return JSON.stringify({ok:true,has:true,pkg:'dev.brahmkshatriya.echo',app:'Echo',title:'Midnight City',artist:'M83',playing:true,pos:1000,dur:200000})},musicKey(k){window.__k=k;return true},musicOpenEcho(){return true}};
   },csv);
+  if(process.env.TILES)await p.route('**/tile.openstreetmap.org/**',r=>r.fulfill({path:process.env.TILES,contentType:'image/png'}));
   await p.goto(APP);
   await p.waitForFunction(()=>document.querySelectorAll('#feed .act').length>0,null,{timeout:30000});
   const shot=async n=>{await p.waitForTimeout(350);await p.screenshot({path:'out/'+n+'.png'})};
