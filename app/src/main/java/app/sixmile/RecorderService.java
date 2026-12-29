@@ -65,6 +65,15 @@ public class RecorderService extends Service implements LocationListener {
             startForeground(NOTE_ID, buildNote(), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
             LocationManager lm = (LocationManager) getSystemService(LOCATION_SERVICE);
             lm.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, this, Looper.getMainLooper());
+            try {
+                // Show the map around the last known spot while GPS is still searching.
+                Location best = null;
+                for (String pv : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER, LocationManager.PASSIVE_PROVIDER}) {
+                    Location l = lm.getLastKnownLocation(pv);
+                    if (l != null && (best == null || l.getTime() > best.getTime())) best = l;
+                }
+                if (best != null) Recorder.seedPosition(best.getLatitude(), best.getLongitude());
+            } catch (Throwable ignored) { }
             started = true;
             handler.postDelayed(tick, 2000);
         } catch (Throwable t) {

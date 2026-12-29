@@ -2340,7 +2340,7 @@ function applyLive(st){
 }
 function drawRoute(cv,pts,cur){
   const P=pts&&pts.length>1?pts:(cur?[cur]:null);
-  if(!P){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);c.fillStyle=css('--muted');c.font='500 26px "Hanken Grotesk",sans-serif';c.textAlign='center';c.fillText('Your route will appear here',w/2,h/2+8);return}
+  if(!P){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);c.fillStyle=css('--muted');c.font='500 26px "Hanken Grotesk",sans-serif';c.textAlign='center';c.fillText('The map appears once GPS finds you',w/2,h/2+8);return}
   paintMap(cv,P,{pad:80,maxZ:17,lw:9});
 }
 let musTick=0;
@@ -2354,7 +2354,7 @@ function tickRec(force){
     if(REC.s!==st.s){const was=REC.s;REC.s=st.s;if(TAB==='rec'&&was!=='rec'&&was!=='pause')setRecView('live')}
     if(TAB==='rec'){
       applyLive(st);
-      if(Date.now()-(REC.lastRoute||0)>3000){REC.lastRoute=Date.now();try{REC.route=JSON.parse(AND.recRoute())}catch(_){}drawRoute($('rcMap'),REC.route,st.fix&&st.lat?[st.lat,st.lon]:null)}
+      if(Date.now()-(REC.lastRoute||0)>3000){REC.lastRoute=Date.now();try{REC.route=JSON.parse(AND.recRoute())}catch(_){}drawRoute($('rcMap'),REC.route,(st.lat||st.lon)?[st.lat,st.lon]:null)}
     }
   }
   if(TAB==='rec'&&++musTick%3===0)tickMusic();

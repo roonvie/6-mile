@@ -166,6 +166,13 @@ final class Recorder {
         }
     }
 
+    /** Last known position, used only to centre the map before the first GPS fix. */
+    static void seedPosition(double lat, double lon) {
+        synchronized (L) {
+            if (lastSeenAt == 0) { curLat = lat; curLon = lon; }
+        }
+    }
+
     static String stateJson() {
         synchronized (L) {
             long now = SystemClock.elapsedRealtime();
