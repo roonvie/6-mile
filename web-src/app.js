@@ -416,19 +416,15 @@ function tickMusic(){
   const np=$('npBox');
   if(!AND||!AND.musicNow){np.innerHTML='<b>Music</b><span>Music controls need the 6 Mile app.</span>';return}
   let m={ok:false};try{m=JSON.parse(AND.musicNow())}catch(_){}
-  $('mAccess').hidden=!!m.ok;
-  const play=$('mPlay').querySelector('svg');
-  if(!m.ok)np.innerHTML='<b>Control your music</b><span>The buttons work with any music app. Allow notification access to also see the song.</span>';
-  else if(!m.has)np.innerHTML='<b>Nothing playing</b><span>Start a song in Echo Music or another music app.</span>';
-  else np.innerHTML='<b>'+esc(m.title||'Unknown song')+'</b><span>'+esc([m.artist,m.app].filter(Boolean).join(' · '))+'</span>';
-  play.innerHTML=m.ok&&m.has&&m.playing?'<path d="M8 5v14M16 5v14" style="stroke-width:3.4"/>':'<path d="M8 5.5v13l11-6.5z"/>';
+  const on=!!(m.ok&&m.playing);
+  np.innerHTML=on?'<b>Music is playing</b><span>Use the buttons to skip or pause. They work with any music app.</span>':'<b>Nothing playing</b><span>Start a song in Echo Music or another music app, then control it from here.</span>';
+  $('mPlay').querySelector('svg').innerHTML=on?'<path d="M8 5v14M16 5v14" style="stroke-width:3.4"/>':'<path d="M8 5.5v13l11-6.5z"/>';
 }
 const mkey=k=>{let ok=false;try{ok=!!(AND&&AND.musicKey&&AND.musicKey(k))}catch(_){}if(!ok)toast('Music controls need the 6 Mile app.');setTimeout(tickMusic,700)};
 $('mPrev').addEventListener('click',()=>mkey('prev'));
 $('mPlay').addEventListener('click',()=>mkey('play_pause'));
 $('mNext').addEventListener('click',()=>mkey('next'));
 $('mEcho').addEventListener('click',()=>{let ok=false;try{ok=!!(AND&&AND.musicOpenEcho&&AND.musicOpenEcho())}catch(_){}if(!ok)toast('Could not open a music app. Is Echo Music installed?',4200)});
-$('mAccess').addEventListener('click',()=>{try{AND.musicOpenAccessSettings()}catch(_){toast('Open Android settings and allow notification access for 6 Mile.',5000)}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickRec(true);if(TAB==='rec')tickMusic()}});
 
 /* ---------- You ---------- */

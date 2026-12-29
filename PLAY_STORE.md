@@ -5,7 +5,7 @@ Checklist, in order. Policies change, so read the linked Google pages before you
 ## What the code already does
 - Targets Android 16 (API 36), which new apps and updates must do from 31 August 2026.
 - Builds a release bundle (`.aab`) on every push. It is kept as a private workflow artifact when your upload key is set.
-- No internet permission, no data leaves the phone. Location (GPS recording) and the optional Notification access (now-playing) are used on the device only. In the Data safety form, location is processed on the device and not collected or shared; check the form's current wording before you answer.
+- No internet permission, no data leaves the phone. Location (GPS recording) are used on the device only. In the Data safety form, location is processed on the device and not collected or shared; check the form's current wording before you answer.
 - No Strava logos, badges or partner logos. Challenge badges are original designs drawn in code.
 
 ## One-time: make an upload key (keep it private, never commit it)
@@ -34,5 +34,4 @@ Back up `upload.jks` and the passwords somewhere safe. Enrol in Play App Signing
 
 - **Foreground service permission declaration** (Play Console, App content): the foreground service type is `location`. Core feature: recording the route of an activity the person starts. It shows a notification while it runs and stops when they tap Finish.
 - **Location permission declaration:** ACCESS_FINE_LOCATION is used only while recording. Record a short video of tapping Start, the notification, and Finish for the review.
-- **Notification listener (optional):** the app declares a NotificationListenerService only so the person can allow reading the playing song. If Play asks, describe it as a media-session reader for the Record screen. It never stores or sends notifications.
 - Do not use the Strava name or logo for the Send to Strava button beyond naming the receiving app in plain text.

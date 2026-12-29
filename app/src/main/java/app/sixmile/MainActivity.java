@@ -2,9 +2,7 @@ package app.sixmile;
 
 import android.Manifest;
 import android.app.Activity;
-import android.app.NotificationManager;
 import android.content.ClipData;
-import android.content.ComponentName;
 import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
@@ -18,17 +16,12 @@ import android.media.AudioManager;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
-import android.media.MediaMetadata;
 import android.media.MediaMuxer;
-import android.media.session.MediaController;
-import android.media.session.MediaSessionManager;
-import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
@@ -497,43 +490,6 @@ public class MainActivity extends Activity {
         }
     }
 
-    // ---- music: read what is playing and send play, pause, next, previous to any music app ----
-    private boolean musicAccessGranted() {
-        try {
-            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            return nm != null && nm.isNotificationListenerAccessGranted(new ComponentName(this, MediaListener.class));
-        } catch (Throwable t) {
-            return false;
-        }
-    }
-
-    private static boolean isPlaying(MediaController c) {
-        PlaybackState ps = c.getPlaybackState();
-        return ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
-    }
-
-    /** The session that is playing, else the first one. Throws SecurityException without Notification access. */
-    private MediaController musicController() {
-        MediaSessionManager msm = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
-        if (msm == null) return null;
-        List<MediaController> list = msm.getActiveSessions(new ComponentName(this, MediaListener.class));
-        if (list == null || list.isEmpty()) return null;
-        for (MediaController c : list) {
-            if (isPlaying(c)) return c;
-        }
-        return list.get(0);
-    }
-
-    private String appLabel(String pkg) {
-        if (ECHO_PKG.equals(pkg)) return "Echo";
-        try {
-            PackageManager pm = getPackageManager();
-            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
-        } catch (Throwable t) {
-            return pkg;
-        }
-    }
-
     private class Bridge {
         @JavascriptInterface
         public boolean hasSaved() {
@@ -875,67 +831,21 @@ public class MainActivity extends Activity {
             });
         }
 
-        // ---- music ----
+        // ---- music: no special permission; works with any music app ----
         @JavascriptInterface
         public boolean musicAccess() {
-            return musicAccessGranted();
+            return true;
         }
 
         @JavascriptInterface
-        public void musicOpenAccessSettings() {
-            runOnUiThread(() -> {
-                try {
-                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
-                } catch (Throwable ignored) { }
-            });
-        }
+        public void musicOpenAccessSettings() { }
 
         @JavascriptInterface
         public String musicNow() {
             try {
-                if (!musicAccessGranted()) return "{\"ok\":false}";
-                MediaController c = musicController();
-                JSONObject o = new JSONObject();
-                o.put("ok", true);
-                if (c == null) {
-                    o.put("has", false);
-                    return o.toString();
-                }
-                String pkg = c.getPackageName() == null ? "" : c.getPackageName();
-                MediaMetadata md = c.getMetadata();
-                PlaybackState ps = c.getPlaybackState();
-                String title = "", artist = "";
-                long dur = 0;
-                if (md != null) {
-                    String t = md.getString(MediaMetadata.METADATA_KEY_TITLE);
-                    String a = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
-                    if (a == null) a = md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
-                    title = t == null ? "" : t;
-                    artist = a == null ? "" : a;
-                    dur = md.getLong(MediaMetadata.METADATA_KEY_DURATION);
-                }
-                boolean playing = ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
-                long pos = 0;
-                if (ps != null) {
-                    pos = ps.getPosition();
-                    if (playing) {
-                        long since = SystemClock.elapsedRealtime() - ps.getLastPositionUpdateTime();
-                        pos += (long) (since * ps.getPlaybackSpeed());
-                    }
-                    if (dur > 0 && pos > dur) pos = dur;
-                    if (pos < 0) pos = 0;
-                }
-                o.put("has", true);
-                o.put("pkg", pkg);
-                o.put("app", appLabel(pkg));
-                o.put("title", title);
-                o.put("artist", artist);
-                o.put("playing", playing);
-                o.put("pos", pos);
-                o.put("dur", dur);
-                return o.toString();
-            } catch (SecurityException e) {
-                return "{\"ok\":false}";
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                boolean playing = am != null && am.isMusicActive();
+                return "{\"ok\":true,\"has\":" + playing + ",\"playing\":" + playing + "}";
             } catch (Throwable t) {
                 return "{\"ok\":false}";
             }
@@ -950,22 +860,6 @@ public class MainActivity extends Activity {
                 else if (key.equals("next")) code = KeyEvent.KEYCODE_MEDIA_NEXT;
                 else if (key.equals("prev")) code = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
                 else return false;
-                if (musicAccessGranted()) {
-                    try {
-                        MediaController c = musicController();
-                        if (c != null) {
-                            MediaController.TransportControls tc = c.getTransportControls();
-                            if (key.equals("play_pause")) {
-                                if (isPlaying(c)) tc.pause(); else tc.play();
-                            } else if (key.equals("next")) {
-                                tc.skipToNext();
-                            } else {
-                                tc.skipToPrevious();
-                            }
-                            return true;
-                        }
-                    } catch (SecurityException ignored) { }
-                }
                 AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
                 if (am == null) return false;
                 am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
