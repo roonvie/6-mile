@@ -21,6 +21,18 @@
 
 <sub>Slides above use generated example data, not a real athlete.</sub>
 
+## The app
+
+Four tabs, with Story at the bottom left:
+
+- **Story** is the recap: yearly and monthly story slides, exported as video.
+- **Home** shows this week, last week, gear alerts and a feed of your activities. Tap one for its page: stats, route, elevation, splits per kilometer or mile and best efforts.
+- **Record** tracks a run, walk, ride or hike with GPS, even with the screen off. It also shows the song playing in Echo Music or any other music app, with play, pause and skip, and can import a GPX file.
+- **You** holds personal records, weekly, monthly and yearly goals, gear mileage with replace-soon warnings, a calendar of the last 26 weeks, weekly totals and settings.
+
+Recorded activities join your Strava export in the recap. Maps need the internet, so routes are drawn as lines.
+**Send to Strava** saves a GPX file and hands it to the Strava app. It does not use the Strava API, which needs a subscription.
+
 ## What it makes
 
 A front page that says Yearly Activity Wrapped, then up to seventeen 1080 by 1920 story slides that move, and the same set for any single month. Slides only appear when your export has the data for them:

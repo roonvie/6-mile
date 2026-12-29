@@ -7,7 +7,7 @@ const fs=require('fs');const {chromium}=require('playwright');
     videoBegin(w,h,fps,n){window.__f=[];window.__begin=[w,h,fps,n];return true},
     videoFrame(d){window.__f.push(window.__f.length<80&&[0,6,15,30,60,77].includes(window.__f.length)?d:d.length);return true},
     videoEnd(m){window.__end=m;return true},videoAbort(){}}});
-  await p.goto(APP);
+  await p.goto(APP);await p.click('#tb-story');
   await p.waitForFunction(()=>document.querySelectorAll('.slide.ready').length>=19,null,{timeout:90000});
   console.log('info:',await p.textContent('#reelInfo'),'| button:',await p.textContent('#saveAll .l1'));
   await p.evaluate(()=>document.querySelector('.deck').scrollIntoView());await p.waitForTimeout(300);

@@ -15,7 +15,7 @@ const picks=(process.argv[2]||'1').split(',').map(Number);   // 1-based slide nu
   });
   await p.addInitScript(()=>{window.Android={pickExport(){},saveImage(){return true},hasSaved(){return false},loadSaved(){},clearSaved(){},
     videoBegin(w,h,f,name){window.__sink('begin',{w,h,f,name});return true},videoFrame(b){window.__sink('frame',b);return true},videoEnd(m){window.__sink('end',m);return true},videoAbort(){}}});
-  await p.goto(APP);
+  await p.goto(APP);await p.click('#tb-story');
   await p.waitForFunction(()=>document.querySelectorAll('.slide.ready').length>=17,null,{timeout:120000});
   if(process.argv[3]==='reel'){
     const t0=Date.now();await p.click('#saveAll');
