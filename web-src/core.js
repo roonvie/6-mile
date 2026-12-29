@@ -45,7 +45,7 @@ const MIDX={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,d
 function mkAct(date,type,name,dist,time,elev,x){
   x=x||{};
   const y=date.getFullYear(),m=date.getMonth(),d=date.getDate();
-  return{y,m,d,hr:date.getHours(),wd:(date.getDay()+6)%7,dn:dnOf(y,m,d),type,name,dist,time,elev,
+  return{ts:date.getTime(),y,m,d,hr:date.getHours(),wd:(date.getDay()+6)%7,dn:dnOf(y,m,d),type,name,dist,time,elev,
     effort:x.effort||0,avgHr:x.avgHr||0,maxHr:x.maxHr||0,cal:x.cal||0,gear:x.gear||''};
 }
 function toActs(rows){

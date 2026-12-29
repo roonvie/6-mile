@@ -1,25 +1,38 @@
 package app.sixmile;
 
+import android.Manifest;
 import android.app.Activity;
-import android.content.ContentValues;
+import android.app.NotificationManager;
 import android.content.ClipData;
+import android.content.ComponentName;
+import android.content.ContentValues;
+import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
 import android.graphics.Rect;
+import android.media.AudioManager;
 import android.media.MediaCodec;
 import android.media.MediaCodecInfo;
 import android.media.MediaFormat;
+import android.media.MediaMetadata;
 import android.media.MediaMuxer;
+import android.media.session.MediaController;
+import android.media.session.MediaSessionManager;
+import android.media.session.PlaybackState;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.SystemClock;
+import android.provider.Settings;
 import android.provider.MediaStore;
 import android.provider.OpenableColumns;
 import android.util.Base64;
+import android.view.KeyEvent;
 import android.view.Surface;
 import android.view.WindowInsets;
 import android.view.WindowManager;
@@ -41,7 +54,9 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
+import java.util.List;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.Locale;
 import java.util.zip.ZipEntry;
@@ -49,6 +64,9 @@ import java.util.zip.ZipInputStream;
 
 public class MainActivity extends Activity {
     private static final int PICK_EXPORT = 1;
+    private static final int PICK_GPX = 3;
+    private static final int REQ_PERM = 2;
+    private static final String ECHO_PKG = "dev.brahmkshatriya.echo";
     private WebView web;
 
     @Override
@@ -114,7 +132,7 @@ public class MainActivity extends Activity {
     private void handleBack() {
         // Close the full-screen slide viewer first, otherwise leave the app.
         web.evaluateJavascript(
-            "(function(){var v=document.getElementById('view');if(v&&v.classList.contains('on')){window.closeViewer&&window.closeViewer();return 'y'}return 'n'})()",
+            "(function(){try{return window.onBackKey&&window.onBackKey()?'y':'n'}catch(e){return 'n'}})()",
             value -> {
                 if (value == null || !value.contains("y")) {
                     finish();
@@ -125,6 +143,15 @@ public class MainActivity extends Activity {
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == PICK_GPX) {
+            if (resultCode != RESULT_OK || data == null || data.getData() == null) {
+                js("window.onNativeGpxError&&window.onNativeGpxError('cancel');");
+                return;
+            }
+            final Uri gpx = data.getData();
+            new Thread(() -> readGpx(gpx)).start();
+            return;
+        }
         if (requestCode != PICK_EXPORT) return;
         if (resultCode != RESULT_OK || data == null || data.getData() == null) {
             js("window.onNativeError&&window.onNativeError('cancel');");
@@ -398,6 +425,115 @@ public class MainActivity extends Activity {
         }
     }
 
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_PERM) {
+            js("window.onNativePerm&&window.onNativePerm(" + hasFineLocation() + ");");
+        }
+    }
+
+    private boolean hasFineLocation() {
+        return checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Reads a GPX file the person picked (up to 25 MB) and hands it to the page as base64 in window.__ng. */
+    private void readGpx(Uri uri) {
+        try {
+            String name = displayName(uri);
+            byte[] data;
+            try (InputStream in = getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new Exception("read");
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[65536];
+                int n;
+                long total = 0;
+                final long max = 25L * 1024 * 1024;
+                while ((n = in.read(buf)) > 0) {
+                    total += n;
+                    if (total > max) {
+                        js("window.onNativeGpxError&&window.onNativeGpxError('big');");
+                        return;
+                    }
+                    out.write(buf, 0, n);
+                }
+                data = out.toByteArray();
+            }
+            sendVar("__ng", data);
+            js("window.onNativeGpx(" + JSONObject.quote(name) + ");");
+        } catch (Throwable t) {
+            js("window.onNativeGpxError&&window.onNativeGpxError('fail');");
+        }
+    }
+
+    private File recordedFile() {
+        return new File(getFilesDir(), "recorded.json");
+    }
+
+    /** Saves text into Downloads/SixMile through MediaStore. Returns the uri, or null. */
+    private Uri insertDownload(String name, String mime, byte[] bytes) {
+        Uri uri = null;
+        try {
+            ContentValues v = new ContentValues();
+            v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+            v.put(MediaStore.Downloads.MIME_TYPE, mime);
+            v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/SixMile");
+            v.put(MediaStore.Downloads.IS_PENDING, 1);
+            uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            if (uri == null) return null;
+            try (OutputStream os = getContentResolver().openOutputStream(uri)) {
+                if (os == null) throw new Exception("open");
+                os.write(bytes);
+            }
+            ContentValues done = new ContentValues();
+            done.put(MediaStore.Downloads.IS_PENDING, 0);
+            getContentResolver().update(uri, done, null, null);
+            return uri;
+        } catch (Throwable t) {
+            try {
+                if (uri != null) getContentResolver().delete(uri, null, null);
+            } catch (Throwable ignored) { }
+            return null;
+        }
+    }
+
+    // ---- music: read what is playing and send play, pause, next, previous to any music app ----
+    private boolean musicAccessGranted() {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
+            return nm != null && nm.isNotificationListenerAccessGranted(new ComponentName(this, MediaListener.class));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    private static boolean isPlaying(MediaController c) {
+        PlaybackState ps = c.getPlaybackState();
+        return ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
+    }
+
+    /** The session that is playing, else the first one. Throws SecurityException without Notification access. */
+    private MediaController musicController() {
+        MediaSessionManager msm = (MediaSessionManager) getSystemService(Context.MEDIA_SESSION_SERVICE);
+        if (msm == null) return null;
+        List<MediaController> list = msm.getActiveSessions(new ComponentName(this, MediaListener.class));
+        if (list == null || list.isEmpty()) return null;
+        for (MediaController c : list) {
+            if (isPlaying(c)) return c;
+        }
+        return list.get(0);
+    }
+
+    private String appLabel(String pkg) {
+        if (ECHO_PKG.equals(pkg)) return "Echo";
+        try {
+            PackageManager pm = getPackageManager();
+            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
+        } catch (Throwable t) {
+            return pkg;
+        }
+    }
+
     private class Bridge {
         @JavascriptInterface
         public boolean hasSaved() {
@@ -566,6 +702,298 @@ public class MainActivity extends Activity {
                         }
                     });
                 }
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        // ---- recording ----
+        @JavascriptInterface
+        public boolean recPerm() {
+            try {
+                return hasFineLocation();
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void recRequestPerm() {
+            runOnUiThread(() -> {
+                try {
+                    if (Build.VERSION.SDK_INT >= 33) {
+                        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION, Manifest.permission.POST_NOTIFICATIONS}, REQ_PERM);
+                    } else {
+                        requestPermissions(new String[]{Manifest.permission.ACCESS_FINE_LOCATION,
+                            Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_PERM);
+                    }
+                } catch (Throwable t) {
+                    js("window.onNativePerm&&window.onNativePerm(false);");
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public boolean recStart(String type) {
+            try {
+                if (!hasFineLocation()) return false;
+                if (!Recorder.begin(type)) return false;
+                try {
+                    startForegroundService(new Intent(MainActivity.this, RecorderService.class));
+                } catch (Throwable t) {
+                    Recorder.reset();
+                    return false;
+                }
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void recPause() {
+            try { Recorder.pause(); } catch (Throwable ignored) { }
+        }
+
+        @JavascriptInterface
+        public void recResume() {
+            try { Recorder.resume(); } catch (Throwable ignored) { }
+        }
+
+        @JavascriptInterface
+        public String recStop() {
+            String json = "";
+            try { json = Recorder.finish(); } catch (Throwable ignored) { }
+            try { stopService(new Intent(MainActivity.this, RecorderService.class)); } catch (Throwable ignored) { }
+            return json;
+        }
+
+        @JavascriptInterface
+        public void recDiscard() {
+            try { Recorder.reset(); } catch (Throwable ignored) { }
+            try { stopService(new Intent(MainActivity.this, RecorderService.class)); } catch (Throwable ignored) { }
+        }
+
+        @JavascriptInterface
+        public String recState() {
+            try {
+                return Recorder.stateJson();
+            } catch (Throwable t) {
+                return "{\"s\":\"idle\",\"el\":0,\"dist\":0,\"acc\":-1,\"lat\":0,\"lon\":0,\"spd\":0,\"n\":0,\"fix\":false}";
+            }
+        }
+
+        @JavascriptInterface
+        public String recRoute() {
+            try {
+                return Recorder.routeJson();
+            } catch (Throwable t) {
+                return "[]";
+            }
+        }
+
+        // ---- saved recordings ----
+        @JavascriptInterface
+        public String loadRecorded() {
+            try (InputStream in = new FileInputStream(recordedFile())) {
+                String s = new String(readAll(in), StandardCharsets.UTF_8);
+                return s.trim().isEmpty() ? "[]" : s;
+            } catch (Throwable t) {
+                return "[]";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean saveRecorded(String json) {
+            try {
+                if (json == null) return false;
+                byte[] data = json.getBytes(StandardCharsets.UTF_8);
+                if (data.length > 30 * 1024 * 1024) return false;
+                File tmp = new File(getFilesDir(), "recorded.json.tmp");
+                try (FileOutputStream os = new FileOutputStream(tmp)) {
+                    os.write(data);
+                    os.getFD().sync();
+                }
+                File dst = recordedFile();
+                if (dst.exists() && !dst.delete()) return false;
+                return tmp.renameTo(dst);
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        // ---- GPX: save to Downloads/SixMile and hand to Strava (or any app) ----
+        @JavascriptInterface
+        public boolean shareGpx(String fileName, String gpxXml, String mode) {
+            try {
+                String name = fileName == null ? "" : fileName.replaceAll("[^A-Za-z0-9._-]", "_");
+                if (name.isEmpty() || name.equals(".gpx")) name = "activity.gpx";
+                if (!name.toLowerCase(Locale.ROOT).endsWith(".gpx")) name = name + ".gpx";
+                if (gpxXml == null || gpxXml.isEmpty()) return false;
+                byte[] bytes = gpxXml.getBytes(StandardCharsets.UTF_8);
+                Uri uri = insertDownload(name, "application/gpx+xml", bytes);
+                if (uri == null) uri = insertDownload(name, "application/octet-stream", bytes);
+                if (uri == null) return false;
+                if ("share".equals(mode)) {
+                    final Uri shareUri = uri;
+                    runOnUiThread(() -> {
+                        Intent send = new Intent(Intent.ACTION_SEND);
+                        send.setType("application/gpx+xml");
+                        send.putExtra(Intent.EXTRA_STREAM, shareUri);
+                        send.setClipData(ClipData.newRawUri("gpx", shareUri));
+                        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        send.setPackage("com.strava");
+                        try {
+                            startActivity(send);
+                        } catch (Throwable e) {
+                            try {
+                                send.setPackage(null);
+                                startActivity(Intent.createChooser(send, "Share GPX"));
+                            } catch (Throwable ignored) { }
+                        }
+                    });
+                }
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public void pickGpx() {
+            runOnUiThread(() -> {
+                try {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    startActivityForResult(i, PICK_GPX);
+                } catch (Throwable t) {
+                    js("window.onNativeGpxError&&window.onNativeGpxError('fail');");
+                }
+            });
+        }
+
+        // ---- music ----
+        @JavascriptInterface
+        public boolean musicAccess() {
+            return musicAccessGranted();
+        }
+
+        @JavascriptInterface
+        public void musicOpenAccessSettings() {
+            runOnUiThread(() -> {
+                try {
+                    startActivity(new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS));
+                } catch (Throwable ignored) { }
+            });
+        }
+
+        @JavascriptInterface
+        public String musicNow() {
+            try {
+                if (!musicAccessGranted()) return "{\"ok\":false}";
+                MediaController c = musicController();
+                JSONObject o = new JSONObject();
+                o.put("ok", true);
+                if (c == null) {
+                    o.put("has", false);
+                    return o.toString();
+                }
+                String pkg = c.getPackageName() == null ? "" : c.getPackageName();
+                MediaMetadata md = c.getMetadata();
+                PlaybackState ps = c.getPlaybackState();
+                String title = "", artist = "";
+                long dur = 0;
+                if (md != null) {
+                    String t = md.getString(MediaMetadata.METADATA_KEY_TITLE);
+                    String a = md.getString(MediaMetadata.METADATA_KEY_ARTIST);
+                    if (a == null) a = md.getString(MediaMetadata.METADATA_KEY_ALBUM_ARTIST);
+                    title = t == null ? "" : t;
+                    artist = a == null ? "" : a;
+                    dur = md.getLong(MediaMetadata.METADATA_KEY_DURATION);
+                }
+                boolean playing = ps != null && ps.getState() == PlaybackState.STATE_PLAYING;
+                long pos = 0;
+                if (ps != null) {
+                    pos = ps.getPosition();
+                    if (playing) {
+                        long since = SystemClock.elapsedRealtime() - ps.getLastPositionUpdateTime();
+                        pos += (long) (since * ps.getPlaybackSpeed());
+                    }
+                    if (dur > 0 && pos > dur) pos = dur;
+                    if (pos < 0) pos = 0;
+                }
+                o.put("has", true);
+                o.put("pkg", pkg);
+                o.put("app", appLabel(pkg));
+                o.put("title", title);
+                o.put("artist", artist);
+                o.put("playing", playing);
+                o.put("pos", pos);
+                o.put("dur", dur);
+                return o.toString();
+            } catch (SecurityException e) {
+                return "{\"ok\":false}";
+            } catch (Throwable t) {
+                return "{\"ok\":false}";
+            }
+        }
+
+        @JavascriptInterface
+        public boolean musicKey(String k) {
+            try {
+                String key = k == null ? "" : k;
+                int code;
+                if (key.equals("play_pause")) code = KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE;
+                else if (key.equals("next")) code = KeyEvent.KEYCODE_MEDIA_NEXT;
+                else if (key.equals("prev")) code = KeyEvent.KEYCODE_MEDIA_PREVIOUS;
+                else return false;
+                if (musicAccessGranted()) {
+                    try {
+                        MediaController c = musicController();
+                        if (c != null) {
+                            MediaController.TransportControls tc = c.getTransportControls();
+                            if (key.equals("play_pause")) {
+                                if (isPlaying(c)) tc.pause(); else tc.play();
+                            } else if (key.equals("next")) {
+                                tc.skipToNext();
+                            } else {
+                                tc.skipToPrevious();
+                            }
+                            return true;
+                        }
+                    } catch (SecurityException ignored) { }
+                }
+                AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+                if (am == null) return false;
+                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, code));
+                am.dispatchMediaKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, code));
+                return true;
+            } catch (Throwable t) {
+                return false;
+            }
+        }
+
+        @JavascriptInterface
+        public boolean musicOpenEcho() {
+            try {
+                final Intent li;
+                Intent echo = getPackageManager().getLaunchIntentForPackage(ECHO_PKG);
+                if (echo != null) {
+                    li = echo;
+                } else {
+                    Intent music = new Intent(Intent.ACTION_MAIN);
+                    music.addCategory(Intent.CATEGORY_APP_MUSIC);
+                    if (getPackageManager().resolveActivity(music, 0) == null) return false;
+                    li = music;
+                }
+                runOnUiThread(() -> {
+                    try {
+                        startActivity(li);
+                    } catch (Throwable ignored) { }
+                });
                 return true;
             } catch (Throwable t) {
                 return false;

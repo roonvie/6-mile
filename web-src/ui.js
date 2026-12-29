@@ -1,5 +1,5 @@
 /* ---------- state + UI ---------- */
-const S={acts:[],chal:[],sample:true,year:null,month:null,type:null,unit:'km',name:''};
+const S={acts:[],base:[],chal:[],sample:true,year:null,month:null,type:null,unit:'km',name:''};
 let imgs=[],gen=0,timer=null,idx=0,vi=0;
 const deck=$('deck'),view=$('view'),viewImg=$('viewImg');
 const AND=window.Android;
@@ -42,7 +42,7 @@ function buildControls(){
 }
 function schedule(){clearTimeout(timer);timer=setTimeout(render,100)}
 /* only errors and in-progress notes are shown; the idle status lines were removed */
-function showMsg(t,isErr){const p=$('srcMsg'),show=!!isErr||/\u2026$/.test(t);p.textContent=show?t:'';p.hidden=!show;p.className='status'+(isErr?' err':'')}
+function showMsg(t,isErr){const p=$('srcMsg'),show=!!isErr||/\u2026$/.test(t);p.textContent=show?t:'';p.hidden=!show;p.className='status'+(isErr?' err':'');if(isErr&&t)toast(t,5200)}
 
 let cur=null;
 /* t is null for a finished still, or seconds into the slide for motion */
@@ -323,12 +323,25 @@ $('vSave').addEventListener('click',()=>clipExport('save'));
 $('vShare').addEventListener('click',()=>clipExport('share'));
 
 /* loading data */
+/* S.base holds the imported (or example) activities, RECA the ones recorded on this phone; S.acts is both */
+let RECA=[];
+function mergeActs(){
+  if(S.sample&&RECA.length){S.sample=false;S.base=[]}
+  if(!S.sample&&!S.base.length&&!RECA.length){S.sample=true;S.base=sampleActs()}
+  S.acts=S.base.concat(RECA);
+  S.acts.forEach((a,i)=>{a.key=a.rid||('i'+i)});
+}
 function setActs(acts,sample,note){
-  S.acts=acts;S.sample=sample;
+  S.base=acts;S.sample=sample;mergeActs();
   const ys=yearsOf();S.year=ys[0];S.month=null;S.type=null;
-  if(sample)showMsg('');
-  else showMsg(note||('Loaded '+num(acts.length)+' activities, '+(ys.length>1?ys[ys.length-1]+' to '+ys[0]:ys[0])+'.'));
-  buildControls();schedule();
+  showMsg('');
+  buildControls();schedule();refreshTabs();
+}
+function setRecorded(list){
+  RECA=list;mergeActs();
+  const ys=yearsOf();
+  if(S.year==null||!ys.includes(S.year)){S.year=ys[0];S.month=null;S.type=null}
+  buildControls();schedule();refreshTabs();
 }
 function errMsg(code){
   return {nozip:'Unzip the file first and choose activities.csv instead.',
@@ -346,8 +359,8 @@ async function readFile(f){
 }
 $('file').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(f)readFile(f);e.target.value=''});
 $('howBtn').addEventListener('click',()=>{const h=$('how');h.hidden=!h.hidden;$('howBtn').setAttribute('aria-expanded',String(!h.hidden))});
-$('uKm').addEventListener('click',()=>{S.unit='km';store.set('sm-unit','km');buildControls();schedule()});
-$('uMi').addEventListener('click',()=>{S.unit='mi';store.set('sm-unit','mi');buildControls();schedule()});
+$('uKm').addEventListener('click',()=>{S.unit='km';store.set('sm-unit','km');buildControls();schedule();refreshTabs()});
+$('uMi').addEventListener('click',()=>{S.unit='mi';store.set('sm-unit','mi');buildControls();schedule();refreshTabs()});
 $('name').addEventListener('focus',e=>setTimeout(()=>e.target.scrollIntoView({block:'center',behavior:'smooth'}),300));
 $('name').addEventListener('input',e=>{S.name=e.target.value;store.set('sm-name',S.name);schedule()});
 
@@ -365,6 +378,7 @@ if(AND){
         const cu=new Uint8Array(cb.length);for(let i=0;i<cb.length;i++)cu[i]=cb.charCodeAt(i);
         S.chal=cb.length?toChal(parseCSV(new TextDecoder('utf-8').decode(cu))):[];
       }catch(_){S.chal=[]}
+      if(!fromSaved)toast('Loaded '+num(acts.length)+' activities.');
       setActs(acts,false,fromSaved?'Showing your saved activities ('+num(acts.length)+'). Load a new export to replace them.':'Loaded '+num(acts.length)+' activities. They stay on this phone until you load a new export.');
     }catch(e){
       if(fromSaved){setActs(sampleActs(),true);showMsg('Could not read your saved activities. Load your export again.',true)}

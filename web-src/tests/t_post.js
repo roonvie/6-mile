@@ -6,7 +6,7 @@ const {chromium}=require('playwright');
   let log=[];await p.exposeFunction('__log',s=>{log.push(s);return true});
   await p.addInitScript(()=>{let n=0;window.Android={pickExport(){},saveImage(){return true},hasSaved(){return false},loadSaved(){},clearSaved(){},
     videoBegin(w,h,f,name){window.__log('begin '+name+' '+w+'x'+h+'@'+f);n=0;return true},videoFrame(){n++;return true},videoEnd(m){window.__log('end '+m+' frames='+n);return true},videoAbort(){}}});
-  await p.goto(APP);
+  await p.goto(APP);await p.click('#tb-story');
   await p.waitForFunction(()=>document.querySelectorAll('.slide.ready').length>=17,null,{timeout:90000});
   await p.waitForTimeout(500);
   await p.screenshot({path:'out/deck_post.png'});
