@@ -42,9 +42,18 @@ function syncRec(){setRecorded(R.list.map(recToAct))}
 
 /* ---------- tabs ---------- */
 let TAB='home',youSub='records',feedN=25,DET=null;
+function stagger(els){
+  if(reduced)return;
+  els.slice(0,9).forEach((el,i)=>{el.style.animation='rise .45s var(--out) '+(i*45)+'ms backwards';el.addEventListener('animationend',()=>{el.style.animation=''},{once:true})});
+}
+function animateIn(k){
+  if(k==='home'){const b=$('homeBody'),f=$('feed');stagger([...b.children].filter(c=>c.id!=='feed').concat(f?[...f.children]:[]))}
+  else if(k==='you')stagger([...$('youBody').children]);
+}
 function showTab(k){
   if(DET)closeDetail();
   TAB=k;
+  document.querySelector('.tabbar .in').style.setProperty('--ti',['story','home','rec','you'].indexOf(k));
   ['story','home','rec','you'].forEach(t=>{$('tab-'+t).hidden=t!==k;const b=$('tb-'+t);if(t===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   window.scrollTo(0,0);
   placeSource();
@@ -53,6 +62,7 @@ function showTab(k){
   if(k==='you')renderYou();
   if(k==='story')updateCount();
   if(k!=='rec')leaveRec();
+  animateIn(k);
 }
 function placeSource(){
   const src=$('source');if(!src)return;
@@ -121,14 +131,14 @@ function renderHome(){
   const bars=[0,0,0,0,0,0,0];W0.forEach(a=>{bars[a.dn-ws]+=a.dist>0?a.dist:a.time*1.2});
   const mx=Math.max(1,...bars),dl=['M','T','W','T','F','S','S'];
   const todayIx=t-ws;
-  let h='<section class="card"><h3>This week</h3><div><span class="big-n">'+fd(sumD(W0),1)+'</span><span class="unit">'+uu()+'</span></div>'
+  let h='<section class="card flat"><h3>This week</h3><div><span class="big-n">'+fd(sumD(W0),1)+'</span><span class="unit">'+uu()+'</span></div>'
     +'<div class="kv"><div><b>'+durTxt(sumT(W0))+'</b><span>Time</span></div><div><b>'+W0.length+'</b><span>'+(W0.length===1?'Activity':'Activities')+'</span></div><div><b>'+elevTxt(sumE(W0))+'</b><span>Climb</span></div></div>'
     +'<div class="wkbars">'+bars.map((v,i)=>'<div'+(i===todayIx?' class="td"':'')+'><i class="'+(v>0?'':'z')+'" style="height:'+Math.max(6,v/mx*100)+'%"></i><span>'+dl[i]+'</span></div>').join('')+'</div>'
     +goalBar(sumD(W0),GOALS.w,'Weekly goal')
     +'</section>';
   if(W1.length||W2.length){
     const d1=sumD(W1),d2=sumD(W2),ch=d2>0?Math.round((d1-d2)/d2*100):null;
-    h+='<section class="card"><h3>Last week</h3><p><b>'+fd(d1,1)+' '+uu()+'</b> in '+W1.length+' '+(W1.length===1?'activity':'activities')+', '+durTxt(sumT(W1))+'.'+(ch==null?'':' That is '+(ch===0?'the same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than'))+' the week before.')+'</p></section>';
+    h+='<section class="card flat"><h3>Last week</h3><p><b>'+fd(d1,1)+' '+uu()+'</b> in '+W1.length+' '+(W1.length===1?'activity':'activities')+', '+durTxt(sumT(W1))+'.'+(ch==null?'':' That is '+(ch===0?'the same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than'))+' the week before.')+'</p></section>';
   }
   gearAlerts(A).forEach(g=>{h+='<div class="banner">'+esc(g.n)+(g.left<=0?' is past its '+fd(GEAR[g.n].limit,0)+' '+uu()+' limit. Time for a replacement.':' is at '+Math.round(g.p*100)+'% of its limit. About '+fd(g.left,0)+' '+uu()+' left.')+'</div>'});
   h+='<div class="feedh"><h2>Activities</h2><span class="note">'+num(A.length)+' in total</span></div><div class="stack" id="feed">'+A.slice(0,feedN).map(actCard).join('')+'</div>';
@@ -206,7 +216,7 @@ function detailHtml(a,r){
   h+='<div class="stack"><section class="card"><div class="kv">'+cells.map(c=>'<div><b>'+c[0]+'</b><span>'+esc(c[1])+'</span></div>').join('')+'</div></section>';
   if(r&&r.pts&&r.pts.length>1){
     const tr=track(r.pts);
-    h+='<section class="card"><h3>Route</h3>'+routeSvg(r.pts)+'<p class="note">Drawn from your GPS points. Map tiles need the internet, so 6 Mile shows the line only.</p></section>';
+    h+='<section class="card"><h3>Route</h3>'+routeSvg(r.pts)+'</section>';
     const ec=elevChart(r.pts,tr);if(ec)h+='<section class="card"><h3>Elevation</h3>'+ec+'</section>';
     const sp=splits(r.pts,tr);
     if(sp.length>1){
@@ -214,14 +224,14 @@ function detailHtml(a,r){
       h+='<section class="card"><h3>Splits per '+uu()+'</h3><div class="tbl">'+sp.map(s=>{
         const p=s.sec/(s.len/uf()),w=slow>fast?35+65*(slow-p)/(slow-fast):80;
         const lab=isRide(a.type)?num(3600/p,1):Math.floor(p/60)+':'+pad2(Math.round(p%60)===60?59:Math.round(p%60));
-        return '<div class="r'+(p===fast?' best':'')+'"><span>'+(s.len<uf()*.98?num(s.len/uf(),2):s.n)+'</span><span class="sb" style="width:'+w.toFixed(0)+'%"></span><span>'+lab+'</span><span class="muted">'+(Math.abs(s.dEle)<.5?'0':(s.dEle>0?'+':'')+Math.round(S.unit==='mi'?s.dEle*3.28084:s.dEle))+'</span></div>'}).join('')+'</div><p class="note">'+(isRide(a.type)?'Speed':'Pace')+' and elevation change for each '+uu()+'. The fastest one is orange.</p></section>';
+        return '<div class="r'+(p===fast?' best':'')+'"><span>'+(s.len<uf()*.98?num(s.len/uf(),2):s.n)+'</span><span class="sb" style="width:'+w.toFixed(0)+'%"></span><span>'+lab+'</span><span class="muted">'+(Math.abs(s.dEle)<.5?'0':(s.dEle>0?'+':'')+Math.round(S.unit==='mi'?s.dEle*3.28084:s.dEle))+'</span></div>'}).join('')+'</div><p class="note">Fastest split in orange. Elevation change on the right.</p></section>';
     }
     const be=[[1000,'1 km'],[5000,'5 km'],[10000,'10 km'],[21097.5,'Half marathon']].map(x=>[x[1],bestEffort(tr,x[0])]).filter(x=>x[1]);
     if(be.length)h+='<section class="card"><h3>Best efforts</h3><div class="kv">'+be.map(x=>'<div><b>'+clock(x[1])+'</b><span>'+x[0]+'</span></div>').join('')+'</div></section>';
   }
   if(r){
     h+='<section class="card field"><h3>Details</h3><label class="lbl" for="dName">Name</label><input type="text" id="dName" value="'+esc(r.name||'')+'" placeholder="'+esc(defName(a))+'" maxlength="60"><label class="lbl" for="dGear">Gear</label><select id="dGear">'+gearOptions(r.gear||'')+'</select></section>';
-    h+='<section class="card"><h3>Send to Strava</h3><p class="note">6 Mile cannot log in to Strava, but it can hand Strava a GPX file. Strava opens it and asks you to save it as an activity. If Strava does not appear, tap Save GPX file and upload it at strava.com/upload/select.</p><div class="row2"><button class="btn" type="button" data-gpx="share"><span class="l1">Send to Strava</span></button><button class="btn ghost" type="button" data-gpx="save"><span class="l1">Save GPX file</span></button></div></section>';
+    h+='<section class="card"><h3>Send to Strava</h3><p class="note">6 Mile saves a GPX file and opens it in the Strava app, which asks you to save it as an activity. If Strava does not open, use Save GPX file and upload it at strava.com/upload/select.</p><div class="row2"><button class="btn" type="button" data-gpx="share"><span class="l1">Send to Strava</span></button><button class="btn ghost" type="button" data-gpx="save"><span class="l1">Save GPX file</span></button></div></section>';
     h+='<button class="link danger" type="button" data-del="1" id="dDel">Delete this activity</button>';
   }else{
     h+='<section class="card"><p class="note">This activity comes from your Strava export. The export file lists totals only, so the route and splits are not available here. Activities you record in 6 Mile keep their full route.</p></section>';
@@ -277,8 +287,8 @@ function renderRecIdle(){
   const g=$('recGps'),b=$('recStart');
   if(!AND||!AND.recStart){g.textContent='Recording needs the 6 Mile app on your phone.';b.disabled=true;b.textContent='Start';return}
   b.disabled=false;
-  if(!perm){g.textContent='6 Mile needs your location to track the route. It is used only while you record and stays on this phone.';b.textContent='Allow location'}
-  else{g.textContent='Ready. Step outside and wait for a GPS signal before you tap Start. Recording keeps going when the screen is off.';b.textContent='Start'}
+  if(!perm){g.textContent='Allow location so 6 Mile can track your route while you record.';b.textContent='Allow location'}
+  else{g.textContent='Wait for a GPS signal outdoors, then tap Start. Recording continues with the screen off.';b.textContent='Start'}
 }
 function enterRec(){
   if(REC.s==='review'&&REC.done){setRecView('done');}
@@ -438,7 +448,7 @@ function renderYou(){
   const A=uacts();
   $('youTag').textContent=A.length?num(A.length)+' activities on this phone':'Records, goals, gear and your training log.';
   const tabs=$('youTabs');tabs.innerHTML='';
-  YSUBS.forEach(([k,l])=>tabs.appendChild(chip(l,k===youSub,()=>{youSub=k;renderYou()})));
+  YSUBS.forEach(([k,l])=>tabs.appendChild(chip(l,k===youSub,()=>{youSub=k;renderYou();animateIn('you')})));
   placeSource();$('slotYou').hidden=youSub!=='data';
   const b=$('youBody');b.hidden=false;
   ({records:recordsHtml,goals:goalsHtml,gear:gearHtml,log:logHtml,data:dataHtml})[youSub](A,b);
@@ -468,7 +478,7 @@ function recordsHtml(A,b){
   days.forEach((d,i)=>{run=i&&d===days[i-1]+1?run+1:1;if(run>bs){bs=run;bsEnd=d}});
   if(bs>1)rows+=recRow('Longest streak, any sport',bs+' days',shortDay(bsEnd-bs+1)+' to '+shortDay(bsEnd));
   rows+=recRow('All time',fd(sumD(L),0)+' '+uu(),L.length+' '+(L.length===1?'activity':'activities')+', '+durTxt(sumT(L)));
-  h+='<section class="card"><h3>Personal records, '+esc(RSEL)+'</h3><div>'+rows+'</div>'+(skipped?'<p class="note">Left out '+skipped+' '+(skipped===1?'activity':'activities')+' with an impossible speed, probably a GPS error.</p>':'')+'</section>';
+  h+='<section class="card flat"><h3>Personal records, '+esc(RSEL)+'</h3><div>'+rows+'</div>'+(skipped?'<p class="note">Left out '+skipped+' '+(skipped===1?'activity':'activities')+' with an impossible speed, probably a GPS error.</p>':'')+'</section>';
   const gps=R.list.filter(r=>r.type===RSEL&&r.pts&&r.pts.length>1);
   if(gps.length){
     const trs=gps.map(r=>({r,tr:track(r.pts)}));
@@ -492,7 +502,7 @@ function goalsHtml(A,b){
     const doy=Math.max(1,Math.round((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate())-Date.UTC(n.getFullYear(),0,0))/864e5)),proj=d.y/doy*365;
     h+='<p class="note">At your pace so far you finish the year at about '+fd(proj,0)+' '+uu()+(proj>=GOALS.y?', past your goal.':', short of your goal by '+fd(GOALS.y-proj,0)+' '+uu()+'.')+'</p>';
   }
-  h+='<p class="note">Goals count the distance of all your activities. They are stored on this phone.</p>';
+  h+='<p class="note">Goals count distance from every sport.</p>';
   b.innerHTML=h;
 }
 function gearHtml(A,b){
@@ -516,7 +526,7 @@ function logHtml(A,b){
   const lvl=L=>{if(!L)return 0;const s=sumD(L)/1000+(sumD(L)>0?0:sumT(L)/3600*6);return s>=15?4:s>=8?3:s>=3?2:1};
   let cells='';
   for(let c=0;c<26;c++)for(let r=0;r<7;r++){const dn=first+c*7+r,fut=dn>t;cells+='<i class="l'+lvl(by[dn])+(LOGDAY===dn?' sel':'')+'" data-day="'+dn+'"'+(fut?' style="visibility:hidden"':'')+' title="'+esc(shortDay(dn))+'"></i>'}
-  let h='<section class="card"><h3>Last 26 weeks</h3><div class="hm" role="img" aria-label="Calendar of your activity over the last 26 weeks">'+cells+'</div><p class="note">'+(LOGDAY!=null?esc(shortDay(LOGDAY))+': '+((by[LOGDAY]||[]).length||'no')+' '+((by[LOGDAY]||[]).length===1?'activity':'activities')+'. Tap a square to see it.':'Darker squares are bigger days. Tap a square to see that day.')+'</p></section>';
+  let h='<section class="card"><h3>Last 26 weeks</h3><div class="hm" role="img" aria-label="Calendar of your activity over the last 26 weeks">'+cells+'</div><p class="note">'+(LOGDAY!=null?esc(shortDay(LOGDAY))+': '+((by[LOGDAY]||[]).length||'no')+' '+((by[LOGDAY]||[]).length===1?'activity':'activities')+'.':'Darker squares are bigger days. Tap one to see it.')+'</p></section>';
   if(LOGDAY!=null&&(by[LOGDAY]||[]).length)h+='<div class="stack">'+by[LOGDAY].map(actCard).join('')+'</div>';
   const wk=[];for(let i=11;i>=0;i--){const s=ws-i*7;wk.push({s,v:sumD(inWeek(A,s))})}
   const mx=Math.max(1,...wk.map(w=>w.v)),W=400,H=150,bw=W/12;
@@ -524,14 +534,14 @@ function logHtml(A,b){
     +wk.map((w,i)=>{const bh=w.v/mx*(H-48),x=i*bw+5,y=H-24-bh;return '<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw-10).toFixed(1)+'" height="'+Math.max(2,bh).toFixed(1)+'" rx="5" style="fill:var(--hi)" opacity="'+(i===11?1:.55)+'"/>'
       +(w.v>0?'<text x="'+(x+(bw-10)/2).toFixed(1)+'" y="'+(y-5).toFixed(1)+'" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--fg)">'+num(w.v/uf(),0)+'</text>':'')
       +'<text x="'+(x+(bw-10)/2).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle" font-size="9" style="fill:var(--muted)">'+(dnDate(w.s).getDate()+'/'+(dnDate(w.s).getMonth()+1))+'</text>'}).join('')
-    +'</svg><p class="note">Distance in '+uu()+' for each week, ending with this one. Labels show the Monday.</p></section>';
+    +'</svg><p class="note">Distance in '+uu()+' per week. Weeks start on Monday.</p></section>';
   const mo=[];const n=new Date();for(let i=5;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1),L=A.filter(a=>a.y===d.getFullYear()&&a.m===d.getMonth());mo.push('<button class="rec" type="button" disabled><span class="t">'+MONF[d.getMonth()]+' '+d.getFullYear()+'</span><b>'+fd(sumD(L),0)+' '+uu()+'</b><span>'+L.length+' '+(L.length===1?'activity':'activities')+', '+durTxt(sumT(L))+'</span></button>')}
-  h+='<section class="card"><h3>Month by month</h3><div>'+mo.reverse().join('')+'</div></section>';
+  h+='<section class="card flat"><h3>Month by month</h3><div>'+mo.reverse().join('')+'</div></section>';
   b.innerHTML=h;
 }
 function dataHtml(A,b){
   const imp=S.sample?0:S.base.length;
-  let h='<section class="card"><h3>Your data</h3><p>'+num(imp)+' '+(imp===1?'activity':'activities')+' from your Strava export.<br>'+num(R.list.length)+' recorded or imported as GPX on this phone.</p><p class="note">Everything stays on this phone. 6 Mile has no internet access.</p></section>';
+  let h='<section class="card"><h3>Your data</h3><p>'+num(imp)+' '+(imp===1?'activity':'activities')+' from your Strava export.<br>'+num(R.list.length)+' recorded or imported as GPX on this phone.</p></section>';
   h+='<section class="card"><h3>Units</h3><div class="chips" role="group" aria-label="Units">'+['km','mi'].map(u=>'<button type="button" class="chip" data-unit="'+u+'" aria-pressed="'+(S.unit===u)+'">'+(u==='km'?'Kilometers':'Miles')+'</button>').join('')+'</div></section>';
   h+='<section class="card"><h3>Import a GPX file</h3><p class="note">Add a track from a watch or another app. It becomes an activity with a route you can send to Strava.</p><button class="btn ghost" type="button" data-importgpx="1"><span class="l1">Import a GPX file</span></button></section>';
   b.innerHTML=h;
