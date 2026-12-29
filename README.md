@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Android 10 and up" src="https://img.shields.io/badge/Android-10%2B-2338F2?style=flat-square">
-  <img alt="No internet permission" src="https://img.shields.io/badge/internet%20permission-none-0D1538?style=flat-square">
+  <img alt="Internet only for map tiles" src="https://img.shields.io/badge/internet-map%20tiles%20only-0D1538?style=flat-square">
   <img alt="Plain HTML, CSS and JavaScript inside a WebView" src="https://img.shields.io/badge/built%20with-WebView%20%2B%20Canvas-0D1538?style=flat-square">
 </p>
 
@@ -30,7 +30,7 @@ Four tabs, with Story at the bottom left:
 - **Record** tracks a run, walk, ride or hike with GPS, even with the screen off. It also has play, pause and skip buttons for Echo Music or any other music app, and can import a GPX file.
 - **You** holds personal records, weekly, monthly and yearly goals, gear mileage with replace-soon warnings, a calendar of the last 26 weeks, weekly totals and settings.
 
-Recorded activities join your Strava export in the recap. Maps need the internet, so routes are drawn as lines.
+Recorded activities join your Strava export in the recap. Routes are drawn on an OpenStreetMap street map, live while recording and on each saved activity. The map needs mobile data or Wi-Fi and falls back to a plain line when offline. You can switch it off under You, Data. Map data © OpenStreetMap contributors.
 **Send to Strava** saves a GPX file and hands it to the Strava app. It does not use the Strava API, which needs a subscription.
 
 ## What it makes
@@ -68,7 +68,7 @@ Every slide card has a **Post** button that sends it straight to Instagram as a 
 3. Open 6 Mile, tap **Load my Strava export** and pick the zip. `activities.csv` works too.
 4. Choose a year or month, then tap **Post** on any slide, or open a slide and tap **Save video** or **Share to Instagram**.
 
-Works with a free Strava account. Nothing is uploaded: the app has no internet permission and reads the file on the phone. The app keeps a private copy of your activities, so they are still there next time you open it. Load a new export to replace them, or clear the app's storage in Android settings.
+Works with a free Strava account. Nothing is uploaded: the app reads the file on the phone. Its only internet use is loading map tiles from OpenStreetMap. The app keeps a private copy of your activities, so they are still there next time you open it. Load a new export to replace them, or clear the app's storage in Android settings.
 
 ## Install
 

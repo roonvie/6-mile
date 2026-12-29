@@ -12,7 +12,9 @@ Last updated: 29 December 2026
 
 **GPX files.** When you tap Send to Strava or Save GPX file, 6 Mile writes a GPX file to Downloads/SixMile and hands it to Strava or the app you pick. When you import a GPX file, it is read on the phone. What the receiving app does with the file is covered by its own policy.
 
-**Where it stays.** A copy of the two export files and your recorded activities are kept in the app's private storage so your recap is still there after you close the app. Nothing is sent anywhere. The app has no internet permission, no account, no analytics, no ads and no third-party code.
+**Where it stays.** A copy of the two export files and your recorded activities are kept in the app's private storage so your recap is still there after you close the app. Your activities are never sent anywhere. The app has no account, no analytics, no ads and no third-party code.
+
+**Maps.** The route map uses street map tiles from OpenStreetMap (tile.openstreetmap.org). To draw a map, the app asks OpenStreetMap for the picture tiles that cover the area of your route, so OpenStreetMap receives your IP address and the map tiles you need, which shows roughly where you are. It does not receive your route, your activity data or any account. This is the only thing the app uses the internet for. You can turn it off under You, Data, Street map, and routes are then drawn as plain lines. OpenStreetMap's own policy: https://wiki.osmfoundation.org/wiki/Privacy_Policy. Map data © OpenStreetMap contributors.
 
 **Videos.** Recap videos are made on the phone. They are saved to the Movies/SixMile folder only when you tap Save, or handed to Instagram or another app when you tap Post or Share. What that app does with the video is covered by its own policy.
 

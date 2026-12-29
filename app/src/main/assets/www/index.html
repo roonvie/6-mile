@@ -2142,9 +2142,75 @@ function elevChart(pts,tr){
   const area=line+' L'+W+' '+H+' L0 '+H+' Z';
   return '<svg class="chart" viewBox="0 0 '+W+' '+(H+4)+'" role="img" aria-label="Elevation from '+Math.round(lo)+' to '+Math.round(hi)+' metres"><path d="'+area+'" style="fill:var(--hi)" opacity=".22"/><path d="'+line+'" fill="none" style="stroke:var(--hi)" stroke-width="2.5" stroke-linejoin="round"/></svg><div class="feedh"><span class="note">Low '+elevTxt(lo)+'</span><span class="note">High '+elevTxt(hi)+'</span></div>';
 }
-function routeSvg(pts){
-  const P=projectPts(pts,400,300,26),a=P[0],b=P[P.length-1];
-  return '<svg class="routebox" viewBox="0 0 400 300" role="img" aria-label="Route"><polyline points="'+P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'" fill="none" style="stroke:var(--hi)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="'+a[0].toFixed(1)+'" cy="'+a[1].toFixed(1)+'" r="7" fill="#35C46B" stroke="#fff" stroke-width="2.5"/><circle cx="'+b[0].toFixed(1)+'" cy="'+b[1].toFixed(1)+'" r="7" style="fill:var(--hot)" stroke="#fff" stroke-width="2.5"/></svg>';
+/* ---------- street map (OpenStreetMap tiles) ---------- */
+const MAPK='sm-map',ROUTES={};let routeSeq=0;
+const mapOn=()=>{try{return store.get(MAPK)!=='off'}catch(_){return true}};
+const TILES=new Map();
+function tileGet(z,x,y,cb){
+  const k=z+'/'+x+'/'+y;let t=TILES.get(k);
+  if(t&&t.fail&&Date.now()-t.fail>60000){TILES.delete(k);t=null}
+  if(!t){
+    if(TILES.size>240)TILES.delete(TILES.keys().next().value);
+    t={img:new Image(),ok:false,fail:0,cbs:[]};TILES.set(k,t);
+    const done=()=>{const l=t.cbs;t.cbs=[];l.forEach(f=>f())};
+    t.img.onload=()=>{t.ok=true;done()};t.img.onerror=()=>{t.fail=Date.now();done()};
+    t.img.src='https://tile.openstreetmap.org/'+k+'.png';
+  }
+  if(!t.ok&&!t.fail&&cb)t.cbs.push(cb);
+  return t;
+}
+const mapX=lo=>(lo+180)/360;
+const mapY=la=>{const s=Math.sin(Math.max(-85,Math.min(85,la))*Math.PI/180);return .5-Math.log((1+s)/(1-s))/(4*Math.PI)};
+function mapView(pts,w,h,pad,maxZ){
+  let x0=1,x1=0,y0=1,y1=0;
+  for(const p of pts){const x=mapX(p[1]),y=mapY(p[0]);if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}
+  const T=Math.round(w*.75);let z=maxZ;
+  while(z>2&&((x1-x0)*Math.pow(2,z)*T>w-2*pad||(y1-y0)*Math.pow(2,z)*T>h-2*pad))z--;
+  const n=Math.pow(2,z),cx=(x0+x1)/2*n,cy=(y0+y1)/2*n;
+  return {z,n,T,cx,cy,pt:(la,lo)=>[(mapX(lo)*n-cx)*T+w/2,(mapY(la)*n-cy)*T+h/2]};
+}
+function paintMap(cv,pts,o){
+  const c=cv.getContext('2d'),w=cv.width,h=cv.height;
+  c.clearRect(0,0,w,h);
+  let v=mapOn()&&navigator.onLine!==false?mapView(pts,w,h,o.pad,o.maxZ):null,got=0;
+  if(v){
+    let need=0,failed=0;
+    const tx0=Math.floor(v.cx-w/2/v.T),tx1=Math.floor(v.cx+w/2/v.T),ty0=Math.floor(v.cy-h/2/v.T),ty1=Math.floor(v.cy+h/2/v.T);
+    for(let ty=ty0;ty<=ty1;ty++){
+      if(ty<0||ty>=v.n)continue;
+      for(let tx=tx0;tx<=tx1;tx++){
+        need++;
+        const t=tileGet(v.z,((tx%v.n)+v.n)%v.n,ty,()=>{if(cv.isConnected)paintMap(cv,pts,o)});
+        if(t.ok){c.drawImage(t.img,Math.round((tx-v.cx)*v.T+w/2),Math.round((ty-v.cy)*v.T+h/2),v.T+1,v.T+1);got++}else if(t.fail)failed++;
+      }
+    }
+    if(need&&failed===need)v=null;
+  }
+  let P;
+  if(v){const step=Math.max(1,Math.floor(pts.length/400));P=[];for(let i=0;i<pts.length;i+=step)P.push(v.pt(pts[i][0],pts[i][1]));const L=pts[pts.length-1];if((pts.length-1)%step)P.push(v.pt(L[0],L[1]))}
+  else P=projectPts(pts,w,h,o.pad);
+  const lw=o.lw,on=got>0;
+  c.lineJoin='round';c.lineCap='round';
+  if(P.length>1&&(pts.length>1)){
+    if(on){c.lineWidth=lw+6;c.strokeStyle='rgba(255,255,255,.92)';c.beginPath();P.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke()}
+    c.lineWidth=lw;c.strokeStyle=on?'#2338F2':css('--hi');c.beginPath();P.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.stroke();
+  }
+  const dot=(q,col)=>{c.beginPath();c.arc(q[0],q[1],lw*1.5,0,Math.PI*2);c.fillStyle=col;c.fill();c.lineWidth=lw*.55;c.strokeStyle='#fff';c.stroke()};
+  if(o.start&&P.length>1)dot(P[0],'#35C46B');
+  dot(P[P.length-1],css('--hot'));
+  if(on){
+    const fs=Math.round(w/50);c.font='600 '+fs+'px "Hanken Grotesk",sans-serif';
+    const tx='\u00A9 OpenStreetMap contributors',tw=c.measureText(tx).width;
+    const m=fs*1.5,py=h-m*.6-fs*1.8;c.fillStyle='rgba(255,255,255,.85)';c.fillRect(w-m-tw-fs,py,tw+fs,fs*1.8);
+    c.fillStyle='#333';c.textAlign='left';c.textBaseline='middle';c.fillText(tx,w-m-tw-fs*.5,py+fs*.9);c.textBaseline='alphabetic';
+  }
+}
+function routeMap(pts){
+  const id='rm'+(++routeSeq);ROUTES[id]=pts;
+  return '<canvas class="routebox" id="'+id+'" data-rm="1" width="800" height="600" role="img" aria-label="Route on a map"></canvas>';
+}
+function paintRoutes(root){
+  root.querySelectorAll('canvas[data-rm]').forEach(cv=>{const p=ROUTES[cv.id];if(p)paintMap(cv,p,{pad:70,maxZ:17,lw:10,start:true})});
 }
 
 /* ---------- activity page ---------- */
@@ -2168,7 +2234,7 @@ function detailHtml(a,r){
   h+='<div class="stack"><section class="card"><div class="kv">'+cells.map(c=>'<div><b>'+c[0]+'</b><span>'+esc(c[1])+'</span></div>').join('')+'</div></section>';
   if(r&&r.pts&&r.pts.length>1){
     const tr=track(r.pts);
-    h+='<section class="card"><h3>Route</h3>'+routeSvg(r.pts)+'</section>';
+    h+='<section class="card"><h3>Route</h3>'+routeMap(r.pts)+'</section>';
     const ec=elevChart(r.pts,tr);if(ec)h+='<section class="card"><h3>Elevation</h3>'+ec+'</section>';
     const sp=splits(r.pts,tr);
     if(sp.length>1){
@@ -2194,7 +2260,7 @@ function openDetail(key){
   const a=S.acts.find(x=>x.key===key);if(!a)return;
   const r=a.rid?R.list.find(x=>x.id===a.rid):null;
   DET=key;
-  const sh=$('sheet');$('sheetBody').innerHTML=detailHtml(a,r);sh.scrollTop=0;sh.classList.add('on');sh.setAttribute('aria-hidden','false');
+  const sh=$('sheet');$('sheetBody').innerHTML=detailHtml(a,r);paintRoutes($('sheetBody'));sh.scrollTop=0;sh.classList.add('on');sh.setAttribute('aria-hidden','false');
 }
 function closeDetail(){DET=null;const sh=$('sheet');sh.classList.remove('on');sh.setAttribute('aria-hidden','true')}
 const GPXT={Run:'running',Ride:'cycling',Walk:'walking',Hike:'hiking'};
@@ -2273,11 +2339,9 @@ function applyLive(st){
   $('rcFix').textContent=st.s==='pause'?'Paused. Your time and distance are on hold.':st.fix?'GPS signal good, accurate to about '+Math.max(1,Math.round(st.acc))+' m.':'Waiting for GPS. Stay outdoors with a clear view of the sky.';
 }
 function drawRoute(cv,pts,cur){
-  const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);
-  if(!pts||pts.length<2){c.fillStyle=css('--muted');c.font='500 26px "Hanken Grotesk",sans-serif';c.textAlign='center';c.fillText('Your route will appear here',w/2,h/2+8);return}
-  const P=projectPts(pts,w,h,40);
-  c.lineJoin='round';c.lineCap='round';c.lineWidth=9;c.strokeStyle=css('--hi');c.beginPath();P.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.stroke();
-  const e=P[P.length-1];c.beginPath();c.arc(e[0],e[1],14,0,Math.PI*2);c.fillStyle=css('--hot');c.fill();c.lineWidth=5;c.strokeStyle='#fff';c.stroke();
+  const P=pts&&pts.length>1?pts:(cur?[cur]:null);
+  if(!P){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c.clearRect(0,0,w,h);c.fillStyle=css('--muted');c.font='500 26px "Hanken Grotesk",sans-serif';c.textAlign='center';c.fillText('Your route will appear here',w/2,h/2+8);return}
+  paintMap(cv,P,{pad:80,maxZ:17,lw:9});
 }
 let musTick=0;
 function tickRec(force){
@@ -2290,7 +2354,7 @@ function tickRec(force){
     if(REC.s!==st.s){const was=REC.s;REC.s=st.s;if(TAB==='rec'&&was!=='rec'&&was!=='pause')setRecView('live')}
     if(TAB==='rec'){
       applyLive(st);
-      if(Date.now()-(REC.lastRoute||0)>3000){REC.lastRoute=Date.now();try{REC.route=JSON.parse(AND.recRoute())}catch(_){}drawRoute($('rcMap'),REC.route)}
+      if(Date.now()-(REC.lastRoute||0)>3000){REC.lastRoute=Date.now();try{REC.route=JSON.parse(AND.recRoute())}catch(_){}drawRoute($('rcMap'),REC.route,st.fix&&st.lat?[st.lat,st.lon]:null)}
     }
   }
   if(TAB==='rec'&&++musTick%3===0)tickMusic();
@@ -2312,9 +2376,10 @@ $('recSave').addEventListener('click',()=>{
 function renderReview(){
   const r=REC.done;if(!r)return;setRecView('done');
   const a=recToAct(r),pc=pace(a);
-  $('recDone').innerHTML='<section class="card"><h3>Nice work</h3><div class="kv"><div><b>'+fd(r.dist)+'</b><span>'+(uu()==='km'?'Kilometers':'Miles')+'</span></div><div><b>'+durTxt(r.el)+'</b><span>Moving time</span></div><div><b>'+pc.v+'</b><span>'+pc.l+' ('+pc.u+')</span></div></div>'+(r.pts.length>1?routeSvg(r.pts):'')+'</section>'
+  $('recDone').innerHTML='<section class="card"><h3>Nice work</h3><div class="kv"><div><b>'+fd(r.dist)+'</b><span>'+(uu()==='km'?'Kilometers':'Miles')+'</span></div><div><b>'+durTxt(r.el)+'</b><span>Moving time</span></div><div><b>'+pc.v+'</b><span>'+pc.l+' ('+pc.u+')</span></div></div>'+(r.pts.length>1?routeMap(r.pts):'')+'</section>'
    +'<section class="card field"><h3>Save it</h3><label class="lbl" for="rName">Name</label><input type="text" id="rName" maxlength="60" placeholder="'+esc(defName(a))+'"><label class="lbl" for="rGear">Gear</label><select id="rGear">'+gearOptions('')+'</select></section>'
    +'<div class="row2"><button class="btn big ghost" type="button" id="rDrop"><span class="l1">Discard</span></button><button class="btn big" type="button" id="rSave"><span class="l1">Save activity</span></button></div>';
+  paintRoutes($('recDone'));
 }
 $('recDone').addEventListener('click',e=>{
   if(e.target.closest('#rDrop')){REC.done=null;REC.s='idle';renderRecIdle();toast('Discarded.');return}
@@ -2495,6 +2560,7 @@ function dataHtml(A,b){
   const imp=S.sample?0:S.base.length;
   let h='<section class="card"><h3>Your data</h3><p>'+num(imp)+' '+(imp===1?'activity':'activities')+' from your Strava export.<br>'+num(R.list.length)+' recorded or imported as GPX on this phone.</p></section>';
   h+='<section class="card"><h3>Units</h3><div class="chips" role="group" aria-label="Units">'+['km','mi'].map(u=>'<button type="button" class="chip" data-unit="'+u+'" aria-pressed="'+(S.unit===u)+'">'+(u==='km'?'Kilometers':'Miles')+'</button>').join('')+'</div></section>';
+  h+='<section class="card"><h3>Street map</h3><div class="chips" role="group" aria-label="Street map">'+[['on','On'],['off','Off']].map(m=>'<button type="button" class="chip" data-map="'+m[0]+'" aria-pressed="'+((mapOn()?'on':'off')===m[0])+'">'+m[1]+'</button>').join('')+'</div><p class="note">Maps load from OpenStreetMap over the internet. They only show the area around your route, and OpenStreetMap can see roughly where that is. Turn this off to draw routes as plain lines. Map data \u00A9 OpenStreetMap contributors.</p></section>';
   h+='<section class="card"><h3>Import a GPX file</h3><p class="note">Add a track from a watch or another app. It becomes an activity with a route you can send to Strava.</p><button class="btn ghost" type="button" data-importgpx="1"><span class="l1">Import a GPX file</span></button></section>';
   b.innerHTML=h;
 }
@@ -2505,6 +2571,7 @@ youBody.addEventListener('click',e=>{
   const rt=e.target.closest('[data-rt]');if(rt){RSEL=rt.dataset.rt;renderYou();return}
   const dy=e.target.closest('[data-day]');if(dy){const d=+dy.dataset.day;LOGDAY=LOGDAY===d?null:d;renderYou();return}
   const u=e.target.closest('[data-unit]');if(u){$(u.dataset.unit==='mi'?'uMi':'uKm').click();return}
+  const mp=e.target.closest('[data-map]');if(mp){try{store.set(MAPK,mp.dataset.map)}catch(_){}renderYou();return}
   if(e.target.closest('[data-importgpx]')){importGpx();return}
   const ag=e.target.closest('[data-addgear]');
   if(ag){
