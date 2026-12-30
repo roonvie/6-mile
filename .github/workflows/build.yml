@@ -23,6 +23,10 @@ jobs:
         with:
           gradle-version: '8.14.3'
 
+      # The on-device coach uses llama.cpp, fetched at a fixed release rather than stored in the repo.
+      - name: Fetch llama.cpp
+        run: git clone --depth 1 --branch b5900 https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp
+
       - name: Build debug APK
         run: gradle assembleDebug --no-daemon
 
@@ -62,6 +66,7 @@ jobs:
           path: SixMile.apk
 
       - name: Publish a release with the APK
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
