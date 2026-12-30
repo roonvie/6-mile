@@ -16,6 +16,8 @@ Last updated: 29 December 2026
 
 **Maps.** The route map uses street map tiles from OpenStreetMap (tile.openstreetmap.org). To draw a map, the app asks OpenStreetMap for the picture tiles that cover the area of your route, so OpenStreetMap receives your IP address and the map tiles you need, which shows roughly where you are. It does not receive your route, your activity data or any account. This is the only thing the app uses the internet for. You can turn it off under You, Data, Street map, and routes are then drawn as plain lines. OpenStreetMap's own policy: https://wiki.osmfoundation.org/wiki/Privacy_Policy. Map data © OpenStreetMap contributors.
 
+**Coach.** The plan, eating targets and your answers are worked out on the phone. Your profile (goal, age, weight, height) and plan are kept in the app's private storage and never leave the phone. If you tap Download in the Ask section, the app downloads one model file (about 271 MB) from huggingface.co. Hugging Face sees your IP address and that the file was requested. Questions you type are answered on the device and are not sent anywhere. You can remove the model at any time.
+
 **Videos.** Recap videos are made on the phone. They are saved to the Movies/SixMile folder only when you tap Save, or handed to Instagram or another app when you tap Post or Share. What that app does with the video is covered by its own policy.
 
 **Deleting your data.** You can delete a recorded activity from its page in the app. To remove everything, clear the app's storage or uninstall it in Android settings. Loading a new export replaces the saved one. Videos you saved stay in your gallery until you delete them.
