@@ -1,0 +1,1754 @@
+[
+ {
+  "id": "nu-001",
+  "title": "What is a calorie",
+  "tags": [
+   "calories",
+   "kcal",
+   "energy",
+   "food energy",
+   "calorie meaning",
+   "kilocalorie"
+  ],
+  "text": "A calorie on a food label usually means a kilocalorie, written kcal, which is a unit of energy. Your body needs energy to keep you alive, to move around and to digest food, and extra energy when you train. Food supplies that energy from carbohydrate and protein at about 4 kcal per gram, fat at about 9 kcal per gram and alcohol at about 7 kcal per gram. Calories are only a rough measure of food, because they do not tell you about vitamins, fibre or how filling a meal is.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-002",
+  "title": "Basal metabolic rate (BMR)",
+  "tags": [
+   "bmr",
+   "basal metabolic rate",
+   "resting metabolism",
+   "resting calories",
+   "metabolism",
+   "calories at rest"
+  ],
+  "text": "Your basal metabolic rate, or BMR, is the energy your body burns at complete rest to run the heart, lungs, brain and other organs. For most adults it makes up well over half of the calories burned in a day. Online formulas estimate it from age, sex, height and weight, but they can be off by a few hundred kcal for an individual. Muscle mass, genetics and hormones all play a part. Treat a BMR number as a starting estimate, not a fixed fact about your body.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-003",
+  "title": "Total daily energy expenditure (TDEE)",
+  "tags": [
+   "tdee",
+   "total daily energy expenditure",
+   "maintenance calories",
+   "daily calories",
+   "how many calories",
+   "calorie needs"
+  ],
+  "text": "Total daily energy expenditure, or TDEE, is everything you burn in a day: resting metabolism, daily movement such as walking and chores, digesting food, and planned exercise. It is roughly your maintenance level, where weight stays steady. Estimates multiply BMR by an activity factor, but the activity factor is a guess. A runner covering a lot of kilometres can have a TDEE several hundred kcal higher than on a rest day. Use the number as a starting point and adjust based on how your weight, energy and training feel over a few weeks.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-004",
+  "title": "Energy cost of running",
+  "tags": [
+   "calories burned running",
+   "kcal per km",
+   "running calories",
+   "energy cost",
+   "how many calories does running burn",
+   "burn"
+  ],
+  "text": "A handy rule of thumb is that running burns roughly 1 kcal per kilogram of body weight for each kilometre covered. A 70 kg runner burns about 70 kcal per km, so a 10 km run costs around 700 kcal. Pace changes this only modestly because running further costs more than running faster over the same distance. Hills, wind, heat and running efficiency shift the number, so treat it as a ballpark. Walking costs noticeably less per kilometre.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-005",
+  "title": "Energy cost of cycling",
+  "tags": [
+   "calories burned cycling",
+   "cycling calories",
+   "bike energy",
+   "kcal per hour cycling",
+   "riding calories"
+  ],
+  "text": "Cycling energy use depends heavily on effort, speed, wind and terrain, and body weight matters less than in running. A moderate ride often burns somewhere around 400 to 700 kcal per hour for many adults, and hard riding burns more. Power meters give a better estimate than heart rate or speed alone, because work in kilojoules is close to kcal burned. Remember that a long, easy ride can still need real fuel, since the energy you burn adds up over several hours.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-006",
+  "title": "Why calorie estimates are rough",
+  "tags": [
+   "calorie accuracy",
+   "watch calories",
+   "tracker error",
+   "inaccurate calories",
+   "calorie estimate",
+   "calorie tracking error"
+  ],
+  "text": "Calorie numbers from watches, apps, treadmills and food labels are all estimates. Wrist devices can be off by a fair margin, and food labels are allowed some tolerance too. Your real needs also shift with sleep, stress, temperature, training load and body size. Because errors in burn and intake can add up in the same direction, a precise-looking daily total may be misleading. Use calorie figures to spot trends over weeks, and check them against real signs such as energy, hunger, performance and body weight.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-007",
+  "title": "Calorie tracking versus eating to hunger",
+  "tags": [
+   "tracking calories",
+   "intuitive eating",
+   "eat to hunger",
+   "hunger cues",
+   "counting calories",
+   "food logging"
+  ],
+  "text": "Tracking calories can teach you what portions and foods really provide, and it can help short-term if you have a clear goal. But it can also become stressful and inaccurate. Eating to hunger and fullness works well for many runners, as long as you eat regular meals and do not skip food around training. A middle path is to track for a week or two to learn, then rely on hunger, energy and training quality. If logging food causes anxiety or guilt, stop and speak to a professional.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-008",
+  "title": "Should you eat back your exercise calories",
+  "tags": [
+   "eat back calories",
+   "exercise calories",
+   "earn food",
+   "burned calories",
+   "compensate",
+   "calorie deficit running"
+  ],
+  "text": "Fitness devices often overestimate what a workout burned, so eating back every calorie they show can undo a planned deficit. On the other hand, cutting food hard on heavy training days leaves you tired and slow. A sensible approach is to eat enough to fuel the session, include carbohydrate and protein afterwards, and keep any deficit small and steady rather than reactive. Pay attention to hunger, mood and how your legs feel. Food is fuel for training, not a punishment or reward.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-009",
+  "title": "Hunger after hard training",
+  "tags": [
+   "hungry after running",
+   "post run hunger",
+   "appetite",
+   "always hungry",
+   "increased appetite",
+   "hunger runner"
+  ],
+  "text": "It is normal to feel hungrier when your training volume goes up. Appetite often rises after long or hard sessions and may lag behind actual needs after very intense effort. Do not fight it. Plan regular meals with carbohydrate, protein and some fruit or vegetables, and keep snacks handy for the afternoon. Hunger that is constant despite eating plenty, or that comes with big mood swings, may be worth discussing with a registered dietitian or doctor.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-010",
+  "title": "Fuelling a high mileage week",
+  "tags": [
+   "high mileage",
+   "big training week",
+   "peak week",
+   "eat more",
+   "training volume",
+   "increase food"
+  ],
+  "text": "When your weekly distance climbs, your energy needs climb too, and many runners underestimate by a lot. Add food gradually as your kilometres increase, mostly as extra carbohydrate such as rice, roti, bread, oats, fruit and potatoes. Spread it over meals and snacks rather than one large meal. Signs you are not eating enough include heavy legs, poor sleep, getting sick often and losing weight without trying. If these appear, add a snack before or after runs and reassess.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-011",
+  "title": "Rest day versus training day energy",
+  "tags": [
+   "rest day eating",
+   "rest day calories",
+   "off day food",
+   "day off",
+   "eat on rest days",
+   "recovery day"
+  ],
+  "text": "You do not need to eat dramatically less on rest days. Muscles are still repairing and refilling glycogen, and your body is adapting to training. Many runners do well by keeping protein steady and trimming carbohydrate slightly, mainly by skipping the extra fuelling snacks used around runs. Eat to hunger, keep meals balanced with vegetables and protein, and avoid skipping meals. A hard long run the day before may mean you are quite hungry on the rest day, which is normal.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-012",
+  "title": "Energy needs differ between runners",
+  "tags": [
+   "individual needs",
+   "personal calories",
+   "different needs",
+   "metabolism differences",
+   "body size",
+   "calorie variation"
+  ],
+  "text": "Two runners with the same weekly distance can need quite different amounts of food. Body size, age, sex, muscle mass, genetics, sleep and daily activity outside training all matter. Starting estimates from calculators are only that. The best guide is to watch your own signs over weeks: steady weight if that is your aim, good energy in sessions, normal sleep, regular periods if you have them, and few illnesses. If those signs are off, adjust food before adjusting training.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-013",
+  "title": "Why carbohydrate matters for endurance",
+  "tags": [
+   "carbs",
+   "carbohydrate",
+   "glycogen",
+   "endurance fuel",
+   "why carbs",
+   "energy for running",
+   "fuel"
+  ],
+  "text": "Carbohydrate is the main fuel for moderate and hard running and cycling. Your body stores it as glycogen in muscles and the liver, and also keeps a small amount as glucose in blood. When glycogen runs low, pace drops and effort feels much harder. Eating enough carbohydrate every day keeps these stores topped up so you can train well and recover. Good sources include rice, roti, oats, bread, potatoes, pasta, fruit, dal and other legumes.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-014",
+  "title": "Daily carbohydrate targets by training load",
+  "tags": [
+   "carbs per day",
+   "g/kg",
+   "carb intake",
+   "daily carbs",
+   "carb range",
+   "how many carbs",
+   "carbohydrate grams per kilo"
+  ],
+  "text": "Sports nutrition guidance scales carbohydrate with training load, in grams per kilogram of body weight per day. Light or skill-based training is about 3 to 5 g/kg. Moderate training of around an hour a day is about 5 to 7 g/kg. Endurance training of one to three hours a day is about 6 to 10 g/kg. Very heavy training of four hours or more can reach 8 to 12 g/kg. Most recreational runners sit at the lower end of these ranges. Adjust based on appetite, energy and performance.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-015",
+  "title": "Carbohydrate example for a 65 kg runner",
+  "tags": [
+   "carb example",
+   "daily carb example",
+   "65 kg runner",
+   "carb grams",
+   "meal planning",
+   "how much rice"
+  ],
+  "text": "For a 65 kg runner training about an hour most days, a target of 5 to 7 g/kg means roughly 325 to 455 g of carbohydrate a day. That is not a huge amount spread over a day. For scale, a cup of cooked rice has around 45 g, one roti about 15 to 20 g, a medium banana about 25 g, and a bowl of oats about 30 to 40 g. Spread carbohydrate over three meals and one or two snacks rather than trying to fit it all in at once.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-016",
+  "title": "Glycogen and hitting the wall",
+  "tags": [
+   "glycogen",
+   "the wall",
+   "bonk",
+   "hit the wall",
+   "running out of energy",
+   "glycogen depletion",
+   "bonking"
+  ],
+  "text": "Muscle and liver glycogen can supply energy for roughly one and a half to two hours of hard running or cycling, depending on fitness, pace and what you ate beforehand. When it runs very low, pace slumps and your legs feel heavy. Runners call this hitting the wall, and cyclists call it bonking. You can reduce the risk by eating well in the days before, fuelling before the start, and taking carbohydrate during long efforts, and by starting at a pace you can hold.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-017",
+  "title": "Carbohydrate loading for long events",
+  "tags": [
+   "carb loading",
+   "carb load",
+   "marathon fuel",
+   "pre race carbs",
+   "loading",
+   "glycogen loading",
+   "pasta party"
+  ],
+  "text": "Carb loading means eating a high-carbohydrate diet for a day or two before an event lasting more than about 90 minutes, such as a marathon, an ultra or a long ride. Guidance suggests around 8 to 12 g/kg per day for one to two days, with training reduced during taper. It tops up glycogen and can help performance in longer events. It is not needed for a 5 km or 10 km race, where a normal good diet is enough.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-018",
+  "title": "How to carb load comfortably",
+  "tags": [
+   "carb loading tips",
+   "carb load food",
+   "taper food",
+   "low fibre",
+   "pre race meals",
+   "carb loading mistakes",
+   "bloating"
+  ],
+  "text": "Carb loading goes best when you swap foods rather than add large portions on top of normal meals. Choose rice, noodles, pasta, bread, potatoes, poha, idli, bananas and juice, and trim fibre, fat and very rich or spicy foods to avoid a heavy stomach. Eat smaller meals more often if you feel full. Expect to gain a little weight, often one to two kg, because glycogen holds water. That is normal and not fat. Do not try a big new meal the night before the race.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-019",
+  "title": "Low-carbohydrate diets and endurance",
+  "tags": [
+   "low carb",
+   "keto",
+   "low carb running",
+   "ketogenic",
+   "carb restriction",
+   "no carbs",
+   "low carbohydrate caveats"
+  ],
+  "text": "Low-carbohydrate and ketogenic diets have not been shown to improve performance in most endurance athletes, and they can make hard sessions and races feel harder. Without enough carbohydrate, high-intensity efforts suffer and recovery may be slower. Some runners deliberately do a few easy sessions with lower carbohydrate availability, but this is an advanced approach and should be limited. For most runners, regular carbohydrate at meals and around hard training is the safer choice.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-020",
+  "title": "Train low carb sessions: pros and cons",
+  "tags": [
+   "train low",
+   "sleep low",
+   "low glycogen training",
+   "fat adaptation",
+   "carb periodisation",
+   "low carb sessions"
+  ],
+  "text": "Training with low carbohydrate availability, sometimes called train low, may boost some of the body's adaptations to endurance training. But the evidence that it improves race performance is mixed, and quality workouts done low on fuel are often worse. If you try it, limit it to easy sessions, never to intervals or long hard runs, and eat well afterwards. Skip it when you are tired, ill, in a high-volume block or close to a race. Most beginners and recreational runners gain more from simply fuelling well.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-021",
+  "title": "Fibre and carbohydrate quality",
+  "tags": [
+   "fibre",
+   "fiber",
+   "whole grains",
+   "refined carbs",
+   "white rice",
+   "brown rice",
+   "gi",
+   "glycaemic index"
+  ],
+  "text": "In everyday meals, mostly whole and minimally processed carbohydrate such as oats, whole wheat roti, dal, fruit, millets and potatoes supports health and gives vitamins and fibre. Around hard sessions, though, lower-fibre and quicker carbohydrate such as white rice, bread, bananas or a sports drink is easier on the stomach and digests faster. Match the food to the moment: higher fibre at ordinary meals, lighter low-fibre choices in the hours before and during hard efforts and races.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-022",
+  "title": "How much protein do runners need",
+  "tags": [
+   "protein",
+   "protein per day",
+   "protein g/kg",
+   "how much protein",
+   "protein intake",
+   "protein requirements",
+   "athlete protein"
+  ],
+  "text": "Endurance and strength athletes are generally advised to eat about 1.2 to 2.0 grams of protein per kilogram of body weight each day. Most recreational runners do well around 1.2 to 1.6 g/kg. Higher amounts may suit heavy training, a calorie deficit, or a mainly plant-based diet. For a 60 kg runner, 1.2 to 1.6 g/kg is about 72 to 96 g per day. Get it mostly from food, spread through the day. People with kidney disease must follow their clinician's advice.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-023",
+  "title": "Spreading protein across meals",
+  "tags": [
+   "protein distribution",
+   "protein at breakfast",
+   "protein per meal",
+   "muscle repair",
+   "protein timing",
+   "meal protein"
+  ],
+  "text": "Muscles repair best when protein is spread over the day rather than packed into one meal. A practical target is about 0.25 to 0.3 g/kg per meal, which is around 20 to 30 g for most runners, across three or four eating occasions. Many people eat plenty at dinner but little at breakfast. Adding eggs, curd, paneer, milk, sprouts or dal to the morning meal improves the spread without needing extra supplements.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-024",
+  "title": "Protein after a run",
+  "tags": [
+   "post run protein",
+   "recovery protein",
+   "after run protein",
+   "protein recovery",
+   "recovery meal",
+   "muscle recovery"
+  ],
+  "text": "After a hard or long run, aim for about 20 to 30 g of high-quality protein in your first meal or snack, together with carbohydrate. Protein supports muscle repair while carbohydrate refills glycogen. Easy options are curd with fruit, a glass of milk, eggs with toast, paneer roti, dal rice, or a banana with peanut butter. There is no need to rush within minutes, but eating within a couple of hours of a hard session is a good habit, especially if you train again soon.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-025",
+  "title": "Plant-based protein sources",
+  "tags": [
+   "plant protein",
+   "vegetarian protein",
+   "vegan protein",
+   "lentils",
+   "tofu",
+   "soy",
+   "legumes protein",
+   "plant sources"
+  ],
+  "text": "Plant foods can fully support a runner's protein needs when you eat enough variety and total food. Good sources are dal, rajma, chana, soya chunks, tofu, tempeh, sprouts, peanuts, nuts, seeds and whole grains. Plant proteins are often a bit less concentrated and lower in some amino acids, so vegans usually aim for the upper half of the 1.2 to 2.0 g/kg range and combine grains with legumes across the day, for example rice with dal. Dairy and eggs help if you eat them.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-026",
+  "title": "Whole food versus protein powder",
+  "tags": [
+   "protein powder",
+   "whey",
+   "supplement protein",
+   "protein shake",
+   "food first protein",
+   "do i need protein powder"
+  ],
+  "text": "Protein powder is a convenient food, not a requirement. If you meet your daily protein with meals, a shake adds little. It can help when you are busy, travelling, have a small appetite, or need a quick post-run option. Whey is a common choice, and plant blends exist for vegans. Look for a product with third-party testing and a simple ingredients list, and keep servings sensible, around 20 to 30 g of protein. Check with a professional if you have kidney or other health problems.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-027",
+  "title": "Is high protein safe",
+  "tags": [
+   "too much protein",
+   "high protein diet",
+   "kidney",
+   "protein safety",
+   "excess protein",
+   "protein limit"
+  ],
+  "text": "For healthy adults, eating protein within the athlete range of up to about 2 g/kg a day is generally considered safe. Going far above that rarely adds benefit and can crowd out the carbohydrate you need to fuel training. People with kidney disease or other medical conditions should get personal advice before raising protein. If a diet or supplement plan pushes you well beyond the usual range, ask a registered dietitian whether it suits you.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-028",
+  "title": "Protein while losing weight",
+  "tags": [
+   "protein weight loss",
+   "protein deficit",
+   "keep muscle",
+   "fat loss protein",
+   "lean mass",
+   "cutting protein"
+  ],
+  "text": "When you eat fewer calories, higher protein helps protect muscle and keeps you fuller. During a modest deficit, aiming toward the upper part of the athlete range, around 1.6 to 2.0 g/kg a day, is often suggested. Spread it over meals with some at each. Keep carbohydrate adequate around training, so runs stay good quality. Do not cut protein or carbohydrate to speed up weight loss, since that tends to cost energy, recovery and muscle.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-029",
+  "title": "Protein before bed",
+  "tags": [
+   "bedtime protein",
+   "night protein",
+   "evening protein",
+   "casein",
+   "before sleep",
+   "late dinner protein"
+  ],
+  "text": "A moderate protein snack before bed, around 20 to 40 g, may give muscles amino acids to repair overnight and can help after hard training days. It is optional, not essential. Good choices are curd, milk, paneer or a small bowl of dal. Keep it light so it does not disturb sleep, and skip it if it causes reflux or a heavy stomach. If you already meet your daily protein target, you do not need a special bedtime product.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-030",
+  "title": "How much fat do runners need",
+  "tags": [
+   "fat",
+   "dietary fat",
+   "fat intake",
+   "how much fat",
+   "healthy fats",
+   "minimum fat",
+   "fat percentage"
+  ],
+  "text": "Fat is needed for hormones, cell health and absorbing vitamins A, D, E and K. General guidance suggests about 20 to 35 percent of daily energy from fat for athletes, and going well below about 20 percent for long periods is not recommended. Do not try to cut fat to the minimum. Choose mostly unsaturated sources and keep fatty, fried food away from the hours before a hard run, since fat slows digestion and can leave a heavy stomach.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-031",
+  "title": "Good sources of fat",
+  "tags": [
+   "healthy fat sources",
+   "nuts",
+   "seeds",
+   "olive oil",
+   "ghee",
+   "avocado",
+   "mustard oil",
+   "groundnut"
+  ],
+  "text": "Useful fat sources include nuts, seeds, groundnuts, peanut butter, olive oil, mustard oil, avocado, oily fish and eggs. Small amounts of ghee, butter or full-fat dairy can fit in a balanced diet. Aim to include a source of fat at most meals, a handful of nuts as a snack, and oil in cooking in sensible amounts. Limit deep-fried foods and heavily processed snacks. Remember that all fats are energy dense, around 9 kcal per gram, so portions matter if weight is a goal.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-032",
+  "title": "Omega-3 fats for runners",
+  "tags": [
+   "omega-3",
+   "omega 3",
+   "fish oil",
+   "flax",
+   "walnuts",
+   "chia",
+   "oily fish",
+   "epa dha"
+  ],
+  "text": "Omega-3 fats are found in oily fish such as sardines, mackerel and salmon, and in plant forms in flaxseed, chia, walnuts and some oils. Eating oily fish about twice a week is a common healthy-diet recommendation. Vegetarians can use flax, chia and walnuts, though the body converts plant omega-3 to the active forms only in small amounts. Fish oil supplements are not necessary for most runners. Ask a clinician first if you take blood thinners or have a medical condition.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-033",
+  "title": "Fat around training",
+  "tags": [
+   "fat before run",
+   "greasy food",
+   "pre run fat",
+   "fried food before running",
+   "slow digestion",
+   "fat stomach",
+   "heavy meal"
+  ],
+  "text": "Fat and fibre slow stomach emptying, which is useful at ordinary meals but not just before a run. A greasy meal such as fried snacks, a rich curry or a large paratha within a few hours of exercise can cause a heavy stomach or nausea during hard effort. Keep the last meal before a session lower in fat, fibre and spice, and save the richer food for after training or for easy days.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-034",
+  "title": "Meal 2 to 4 hours before a run",
+  "tags": [
+   "pre run meal",
+   "before running",
+   "meal before run",
+   "what to eat before running",
+   "pre workout meal",
+   "pre exercise"
+  ],
+  "text": "For a long or hard session, eat a meal two to four hours beforehand. Guidance suggests about 1 to 4 g of carbohydrate per kilogram, with the bigger amounts for longer gaps and harder efforts, plus a moderate amount of protein and little fat or fibre. Examples are rice with dal, poha, idli with a little chutney, oats with banana, or toast with jam and an egg. Drink some water with it. Try meals in training and find what sits well with you.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-035",
+  "title": "Snack 30 to 60 minutes before a run",
+  "tags": [
+   "pre run snack",
+   "snack before running",
+   "quick fuel",
+   "banana before run",
+   "small snack",
+   "last minute fuel"
+  ],
+  "text": "If you are hungry close to a session, a small, easy-to-digest carbohydrate snack 30 to 60 minutes before is enough. Try a banana, a slice of bread with jam, a couple of dates, a few biscuits, or a small cup of juice. Aim for about 20 to 40 g of carbohydrate and keep fat, fibre and protein low. For easy runs under an hour, some people need nothing at all. For hard sessions, a snack can make the work feel easier.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-036",
+  "title": "Do you need to eat during a run",
+  "tags": [
+   "eat during run",
+   "fuel during run",
+   "during exercise",
+   "fuelling during",
+   "when to take gel",
+   "run under an hour",
+   "fuel mid run"
+  ],
+  "text": "For runs under about 60 minutes, you generally do not need food during the run if you have eaten reasonably beforehand. Between roughly 60 and 75 minutes and beyond, taking carbohydrate helps keep pace and delay fatigue. For sessions of 1 to 2.5 hours, a typical target is about 30 to 60 g of carbohydrate per hour. Begin early, within the first 30 to 45 minutes, and then take small amounts regularly rather than waiting until you feel empty.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-037",
+  "title": "Carbohydrate per hour for ultra and very long events",
+  "tags": [
+   "90 g per hour",
+   "carbs per hour",
+   "high carb intake",
+   "marathon fuelling",
+   "long event",
+   "ultra fuelling",
+   "carb absorption"
+  ],
+  "text": "For events longer than about 2.5 hours, current guidance supports up to about 90 g of carbohydrate per hour for athletes who have trained their gut to handle it. Reaching that amount needs a mix of glucose and fructose, for example maltodextrin and fructose in many sports products, because the intestine absorbs different sugars through separate routes. Do not jump straight to 90 g. Build up slowly in long training sessions, and stay at 60 g if higher amounts upset your stomach.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-038",
+  "title": "Training your gut",
+  "tags": [
+   "gut training",
+   "train the gut",
+   "stomach tolerance",
+   "practice fuelling",
+   "gi tolerance",
+   "stomach adaptation",
+   "build up carbs"
+  ],
+  "text": "Your digestive system adapts to carbohydrate during exercise. Practising fuelling in long runs and rides can improve how much you absorb and how comfortable you feel. Start with about 30 g per hour, then raise by 10 to 15 g per hour across several weeks if it feels fine. Use the same products you will race with, take them at the same intervals, and note any problems. Tolerance fades if you stop practising, so keep doing it through the build-up.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-039",
+  "title": "How much is 30 g of carbohydrate",
+  "tags": [
+   "30 g carbs",
+   "gel carbs",
+   "banana carbs",
+   "carb portions",
+   "carb amounts",
+   "how much carb in a gel",
+   "food carb content"
+  ],
+  "text": "To plan fuelling, it helps to know carbohydrate amounts. A typical energy gel gives about 20 to 25 g. A medium banana has around 25 g. Four to five dates give roughly 30 g. A slice of white bread with jam has around 25 g, a small packet of jelly sweets about 20 to 30 g, and 500 ml of sports drink often 30 g. Check the label on your products, since they differ.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-040",
+  "title": "Gels versus real food",
+  "tags": [
+   "gels",
+   "energy gels",
+   "real food",
+   "gel vs food",
+   "bananas",
+   "dates",
+   "chews",
+   "sports drink"
+  ],
+  "text": "Gels, chews and sports drinks are compact, easy to carry and quick to absorb, which suits fast running. Real food such as bananas, dates, raisins, jaggery-based snacks, bread with jam or boiled potatoes can work well on easier, slower or longer efforts and is often cheaper. Take gels with a few sips of water. Use whatever you can chew and swallow without stomach trouble at your pace. There is no best choice: practice decides.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-041",
+  "title": "Fuelling on the bike",
+  "tags": [
+   "cycling fuel",
+   "bike nutrition",
+   "riding food",
+   "cycling carbs",
+   "eat on the bike",
+   "long ride food",
+   "ride fuelling"
+  ],
+  "text": "On the bike it is easier to eat than while running, so use that. For rides longer than about 90 minutes, aim for 30 to 60 g of carbohydrate per hour, and up to 90 g per hour for very long or hard rides once your gut is trained. Mix drinks and solid food: a bottle of sports drink, bananas, rice cakes, bars or sandwiches. Start eating in the first 30 minutes and eat steadily. Eat before you feel hungry and drink regularly too.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-042",
+  "title": "Fuelling short hard sessions",
+  "tags": [
+   "intervals fuel",
+   "track session",
+   "short hard run",
+   "tempo run fuel",
+   "speed session",
+   "high intensity fuel"
+  ],
+  "text": "For intervals and tempo runs of about an hour or less, eating a carbohydrate-rich meal or snack beforehand matters more than eating during the session. Arrive with energy in the tank, avoiding fat and fibre close to the start. You usually do not need to take carbohydrate mid-session, though a mouth rinse with a sports drink or a sip may help if you feel flat. Eat a proper meal afterwards to recover for the next workout.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-043",
+  "title": "What to eat after a run",
+  "tags": [
+   "post run meal",
+   "after running",
+   "recovery nutrition",
+   "refuel",
+   "recovery food",
+   "after workout",
+   "what to eat after a run"
+  ],
+  "text": "After a hard or long run, refuel with carbohydrate and protein. If you have another hard session within eight hours, aim for about 1 to 1.2 g of carbohydrate per kilogram of body weight each hour for the first few hours, along with around 20 to 30 g of protein. If your next session is a day away, normal meals are enough. Easy options are dal rice with curd, paneer wrap, eggs on toast, milk with banana, or poha with peanuts.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-044",
+  "title": "Recovery drinks and chocolate milk",
+  "tags": [
+   "chocolate milk",
+   "recovery drink",
+   "milk recovery",
+   "flavoured milk",
+   "after run drink",
+   "milkshake",
+   "lassi"
+  ],
+  "text": "Milk is a simple, cheap recovery drink because it provides carbohydrate, protein, fluid and sodium together. Flavoured milk or a sweetened lassi adds extra carbohydrate and is popular after hard sessions. A glass or two works well when you do not feel like solid food. Choose lactose-free milk or a soy drink if dairy bothers you. You do not need a branded recovery product unless it is convenient.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-045",
+  "title": "Fasted running pros and cons",
+  "tags": [
+   "fasted run",
+   "fasted cardio",
+   "run on empty",
+   "morning fasted",
+   "empty stomach run",
+   "fasting",
+   "fasted training"
+  ],
+  "text": "Running fasted, such as first thing in the morning before eating, is fine for easy runs of up to about an hour for many people. Some enjoy it and find it convenient. But it is not a magic fat-burner, and it usually gives no clear weight-loss advantage. Quality sessions, long runs and anything hot or hard tend to go better with fuel. If you feel dizzy, shaky or weak, stop and eat. Fasted training is not suitable for everyone, for example people with diabetes or an eating-disorder history.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-046",
+  "title": "Early morning running options",
+  "tags": [
+   "early morning run",
+   "morning run food",
+   "before dawn",
+   "breakfast before run",
+   "morning snack",
+   "run before work",
+   "quick breakfast"
+  ],
+  "text": "If you run soon after waking, try something small and light, such as half a banana, a slice of toast with jam, a few dates, or a small glass of juice, about 15 to 30 minutes before you go. For harder or longer morning sessions, wake early enough to eat a proper breakfast an hour or two before. Prepare the night before so it is easy. Eat a fuller breakfast afterwards, with carbohydrate and protein, within an hour or two.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-047",
+  "title": "Fuelling for evening runs",
+  "tags": [
+   "evening run",
+   "after work run",
+   "run after office",
+   "dinner and running",
+   "evening training",
+   "late run food",
+   "night run"
+  ],
+  "text": "Runners who train after work should plan the afternoon. Eat a balanced lunch, and have a snack with carbohydrate about one to two hours before the run, such as fruit, a sandwich, a bowl of poha or curd rice. Avoid very large meals and heavy food right before. After the run, eat dinner with carbohydrate and protein. If it is late, choose something lighter and easy to digest so sleep is not disturbed.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-048",
+  "title": "Two training sessions in one day",
+  "tags": [
+   "double session",
+   "two runs a day",
+   "twice a day",
+   "back to back sessions",
+   "quick recovery",
+   "short turnaround",
+   "doubles"
+  ],
+  "text": "When you train twice in a day, the gap between sessions is your recovery window. Eat a carbohydrate-rich snack or meal with some protein soon after the first session, drink to replace sweat losses, and try to keep the next session's pre-meal familiar. Aim for 1 to 1.2 g/kg of carbohydrate per hour in the first hours if the gap is under about eight hours. For a longer gap, regular meals are fine.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-049",
+  "title": "What to avoid before a hard session",
+  "tags": [
+   "foods to avoid",
+   "before running avoid",
+   "pre run avoid",
+   "stomach upset foods",
+   "spicy food",
+   "high fibre before run",
+   "fatty foods"
+  ],
+  "text": "In the hours before a hard session or race, avoid large amounts of fat, fibre and very spicy food, plus anything you have not tried before. These can cause bloating, cramps or urgent toilet stops. Also be careful with sugar alcohols in sugar-free sweets, big servings of raw vegetables or beans, and carbonated drinks. Keep the pre-run meal simple, with familiar carbohydrate and a little protein.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-050",
+  "title": "Indian foods that work during long runs",
+  "tags": [
+   "indian running food",
+   "dates",
+   "banana",
+   "jaggery",
+   "sattu drink",
+   "glucose biscuits",
+   "long run indian",
+   "homemade fuel"
+  ],
+  "text": "Practical, cheap options in India include bananas, dates, raisins, glucose biscuits, chikki, jaggery with a pinch of salt, and boiled potato with salt. Nimbu pani with sugar and salt, coconut water and sattu drink can supply fluid and some carbohydrate. Choose things that are soft, easy to carry and easy to digest. Test them on training runs first. Aim for roughly 30 to 60 g of carbohydrate per hour on runs beyond about 75 minutes.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-051",
+  "title": "Drinking to thirst",
+  "tags": [
+   "thirst",
+   "drink to thirst",
+   "how much to drink",
+   "hydration basics",
+   "drink when thirsty",
+   "fluid intake",
+   "drinking guidance"
+  ],
+  "text": "For most recreational runs, drinking according to thirst is a sound strategy. Thirst is a reliable signal for healthy adults, and it helps you avoid both dehydration and over-drinking. Sip water or a sports drink regularly during longer or hotter sessions rather than forcing large amounts. Start training reasonably hydrated and carry a drink for runs over an hour. Anyone with a medical condition or taking medicines that affect fluids should follow their clinician's advice.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-052",
+  "title": "Pre-hydrating before a run",
+  "tags": [
+   "before run hydration",
+   "drink before running",
+   "pre hydration",
+   "hydrate before exercise",
+   "water before run",
+   "start hydrated"
+  ],
+  "text": "Aim to start sessions well hydrated without overdoing it. Drink fluids steadily through the day, and in the hours before a long or hot session drink a moderate amount, roughly 5 to 7 ml per kilogram of body weight at least four hours before, which is about 350 to 500 ml for a 70 kg runner. Add a little more with a salty snack if your urine is dark. Do not gulp a large amount right before the start.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-053",
+  "title": "Hydration during runs: how much",
+  "tags": [
+   "fluid per hour",
+   "how much water",
+   "ml per hour",
+   "drink during running",
+   "400 800 ml",
+   "hydration rate",
+   "water per hour"
+  ],
+  "text": "A rough range for drinking during long exercise is around 400 to 800 ml per hour, with smaller amounts for smaller, slower runners in cool weather and larger amounts for bigger, faster runners in the heat. It is only a starting point because sweat rates vary a lot. Drink small amounts often, not large gulps. For runs under an hour in mild weather, you often need little fluid beyond what you drink normally. Do not force fluid beyond thirst.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-054",
+  "title": "How to measure your sweat rate",
+  "tags": [
+   "sweat rate",
+   "sweat test",
+   "weigh yourself",
+   "fluid loss",
+   "sweat loss",
+   "measure sweat",
+   "sweating how much"
+  ],
+  "text": "A simple sweat test tells you how much you lose. Weigh yourself in minimal clothing before and after a one-hour run at a steady pace, after towelling dry. Each kilogram lost is about one litre of sweat. Add the volume you drank during the run, and the total is your hourly sweat loss. For example, losing 0.7 kg and drinking 300 ml means about 1 litre per hour. Repeat in different weather, because heat and humidity change the numbers a lot.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-055",
+  "title": "Electrolytes and sodium",
+  "tags": [
+   "electrolytes",
+   "sodium",
+   "salt",
+   "salt tablets",
+   "sports drink",
+   "sweat sodium",
+   "salty sweat",
+   "electrolyte drink"
+  ],
+  "text": "Sweat contains water and also sodium, with smaller amounts of potassium, magnesium and calcium. Losses vary a lot between people. For sessions under an hour, plain water and normal meals are enough. In long or hot efforts, a drink with sodium helps maintain fluid balance and makes drinking more pleasant. Many sports drinks contain a few hundred milligrams of sodium per litre, and heavy, salty sweaters in hot long races sometimes need more. Salty snacks and normal food also help.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-056",
+  "title": "Hyponatraemia: the risk of over-drinking",
+  "tags": [
+   "hyponatremia",
+   "overhydration",
+   "too much water",
+   "water intoxication",
+   "low sodium",
+   "drinking too much",
+   "bloated nausea"
+  ],
+  "text": "Drinking far more than you sweat during long events can dilute blood sodium, a condition called hyponatraemia. It is rare but serious. Warning signs include bloating, nausea, headache, swollen hands, confusion and weight gain during the event. Slower runners who stop at every aid station are at higher risk. Drink to thirst, do not follow a rigid plan to drink as much as possible, and include some sodium in very long efforts. Seek medical help for confusion or severe symptoms.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-057",
+  "title": "Urine colour check",
+  "tags": [
+   "urine colour",
+   "pee colour",
+   "hydration check",
+   "dehydration signs",
+   "dark urine",
+   "hydration status",
+   "am i dehydrated"
+  ],
+  "text": "Pale straw-coloured urine usually means you are drinking enough. Darker yellow or amber suggests you need more fluid, though some vitamins and foods change colour. Clear, frequent urination all day can mean over-drinking. Use urine colour with thirst and your body weight changes after runs rather than relying on it alone. If urine is very dark, you pass little or feel dizzy and unwell, drink and rest, and see a doctor if it continues.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-058",
+  "title": "Running in the heat",
+  "tags": [
+   "hot weather",
+   "heat running",
+   "summer running",
+   "humidity",
+   "heat exhaustion",
+   "hot run hydration",
+   "running in heat"
+  ],
+  "text": "Heat and humidity raise sweat loss, heart rate and perceived effort. Slow your pace, run at cooler times, wear light clothes and choose shaded routes. Drink to thirst and consider a drink with sodium for runs over an hour. Take extra care in the first week of hot conditions, since your body needs one to two weeks to adapt. Stop if you feel dizzy, nauseated, confused, stop sweating or get chills, and seek help.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-059",
+  "title": "Rehydrating after a run",
+  "tags": [
+   "rehydrate",
+   "after run drink",
+   "fluid replacement",
+   "rehydration",
+   "recover fluids",
+   "post run water",
+   "weight lost sweat"
+  ],
+  "text": "After a hard or hot run, replace the fluid you lost. A common guide is to drink about 1.25 to 1.5 litres for every kilogram of body weight lost, spread over the next few hours, because you keep losing fluid in urine. Take it with a meal or a salty snack, which helps your body hold on to the water. For typical short easy runs, normal drinks and meals will rehydrate you without any planning.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-060",
+  "title": "Does caffeine dehydrate you",
+  "tags": [
+   "coffee dehydration",
+   "tea",
+   "caffeine fluid",
+   "coffee before run",
+   "caffeine hydration myth",
+   "does coffee dehydrate"
+  ],
+  "text": "Moderate caffeine does not cause real dehydration in regular drinkers. Coffee and tea count toward your daily fluid, even though caffeine can make you urinate a bit more at first. Large doses may upset your stomach or cause jitters. If coffee sends you to the toilet before a run, have it earlier, switch to a smaller cup or try a different drink. Keep drinking water too through the day.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-061",
+  "title": "Indian hydration options",
+  "tags": [
+   "nimbu pani",
+   "coconut water",
+   "ors",
+   "chaas",
+   "buttermilk",
+   "indian drinks",
+   "electrolyte homemade",
+   "salt sugar water"
+  ],
+  "text": "Familiar drinks can work well. Nimbu pani with a little sugar and a pinch of salt gives fluid, sodium and a bit of carbohydrate. Coconut water supplies fluid and potassium but is fairly low in sodium. Chaas, or buttermilk, is a good after-run drink with fluid, protein and salt. Oral rehydration salts help after heavy sweating or stomach illness. Plain water is enough for most easy runs. Test any new drink in training.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-062",
+  "title": "Cold weather hydration",
+  "tags": [
+   "winter running",
+   "cold hydration",
+   "cold weather",
+   "thirst in cold",
+   "winter drink",
+   "cool weather fluids"
+  ],
+  "text": "You still sweat in cold weather, but thirst is blunted, so people often drink too little. Warm clothing can also hide heavy sweat. Keep drinking regular sips on longer runs, and have a warm drink afterwards. You may need less fluid than in the heat, but do not skip it. Dry winter air also increases fluid loss through breathing, so check your urine colour through the day.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-063",
+  "title": "Practise your race nutrition in training",
+  "tags": [
+   "race nutrition",
+   "practise fuel",
+   "nothing new on race day",
+   "test fuelling",
+   "rehearse",
+   "race fuelling plan",
+   "dress rehearsal"
+  ],
+  "text": "The golden rule is nothing new on race day. Use your long runs to rehearse what you will eat and drink, including breakfast, timing, products, amounts and the way you will carry or collect them. Find out which sports drink or gel will be at the aid stations and train with it. Practising shows which foods sit well, how much you can take and where problems appear, and it lets you adjust before the event instead of during it.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-064",
+  "title": "Race morning breakfast",
+  "tags": [
+   "race breakfast",
+   "pre race meal",
+   "breakfast before race",
+   "race day food",
+   "morning of race",
+   "what to eat on race morning"
+  ],
+  "text": "On race morning, eat a familiar, carbohydrate-based breakfast two to three hours before the start, with around 1 to 2 g of carbohydrate per kilogram for longer events. Good options are oats with banana and honey, toast with jam, idli, poha or white rice with a little dal. Keep fat, fibre and spice low. Sip fluids and add a small snack about 30 to 60 minutes before if you are hungry. Do not try anything you have not eaten before a hard session.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-065",
+  "title": "Marathon fuelling plan",
+  "tags": [
+   "marathon nutrition",
+   "marathon fuel",
+   "42k fuel",
+   "marathon gels",
+   "marathon plan",
+   "full marathon eating",
+   "marathon carbs"
+  ],
+  "text": "For a marathon, build up carbohydrate for a day or two before, eat a familiar breakfast, and start taking carbohydrate early, in the first 30 to 40 minutes. Aim for around 30 to 60 g per hour, or higher if your gut is trained. A common pattern is a gel or equivalent every 25 to 30 minutes with water, or a mix of sports drink and food. Take fluid to thirst, and do not wait until you feel weak.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-066",
+  "title": "Half marathon and 10K fuelling",
+  "tags": [
+   "half marathon nutrition",
+   "10k fuel",
+   "5k fuel",
+   "short race food",
+   "race under 90 minutes",
+   "half marathon gel",
+   "shorter race"
+  ],
+  "text": "For a 5K or 10K race, a normal balanced diet and a light pre-race meal are enough, and you do not need carbs during the race. For a half marathon taking 90 minutes to two hours, a carbohydrate-rich meal beforehand and a gel or sports drink in the second half can help, roughly 30 to 60 g per hour once you pass about an hour. Practice in training and take small sips of water instead of large amounts.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-067",
+  "title": "Caffeine for performance",
+  "tags": [
+   "caffeine",
+   "coffee",
+   "caffeine dose",
+   "3-6 mg/kg",
+   "pre workout caffeine",
+   "caffeine timing",
+   "caffeine gel",
+   "coffee before race"
+  ],
+  "text": "Caffeine can modestly improve endurance performance and reduce perceived effort. The usual range studied is 3 to 6 mg per kilogram of body weight, taken about 60 minutes before exercise, and lower doses around 1 to 3 mg/kg can also help. For a 70 kg runner, 3 mg/kg is about 210 mg, roughly two small coffees. Higher doses bring more side effects such as jitters, a fast heart rate and stomach upset. Test it in training and avoid it if it affects your sleep or anxiety.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-068",
+  "title": "Caffeine cautions",
+  "tags": [
+   "caffeine side effects",
+   "caffeine sleep",
+   "too much caffeine",
+   "caffeine anxiety",
+   "caffeine late",
+   "caffeine safe",
+   "caffeine limits"
+  ],
+  "text": "Caffeine affects people very differently. Taking it late in the day can ruin sleep, and poor sleep hurts training more than caffeine helps. Avoid high doses if you get palpitations, anxiety or stomach trouble. Pregnant people and those with heart or blood pressure conditions should ask their clinician. Remember total intake from tea, coffee, cola, energy drinks and gels. Many health authorities suggest keeping daily intake below about 400 mg for healthy adults.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-069",
+  "title": "Stomach trouble during runs: causes",
+  "tags": [
+   "stomach issues",
+   "runner's trots",
+   "gi problems",
+   "nausea running",
+   "stitch",
+   "bloating running",
+   "gut problems",
+   "diarrhoea running"
+  ],
+  "text": "Gut problems affect many runners, especially in long events. Common causes are high-fat, high-fibre or high-fructose foods beforehand, drinks that are too concentrated, too much food at once, dehydration, heat, nervousness, jolting from running and new products. Gut-training helps. Eat low-fibre and low-fat meals the day before and morning of key sessions, and take carbohydrate in small steady amounts with water.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-070",
+  "title": "Fixes for stomach trouble",
+  "tags": [
+   "stomach cramps fix",
+   "nausea fix",
+   "gut tips",
+   "reduce bloating",
+   "avoid diarrhea",
+   "gel upsets stomach",
+   "stomach remedies"
+  ],
+  "text": "If your stomach protests, slow down briefly, sip water and pause food for a few minutes. Afterwards, try smaller portions more often. Take gels with water rather than with a concentrated drink. For future races, lower fibre for a day or two beforehand, avoid caffeine in excess, and keep your meal timing consistent. If problems persist or include blood in stools, severe pain or weight loss, see a doctor before assuming it is only running.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-071",
+  "title": "Muscle cramps: what we know",
+  "tags": [
+   "cramps",
+   "muscle cramps",
+   "leg cramps",
+   "cramp causes",
+   "salt cramps",
+   "bananas cramps",
+   "pickle juice",
+   "calf cramp"
+  ],
+  "text": "Exercise-associated muscle cramps are not proven to come from dehydration or low salt, despite popular belief. Muscle fatigue and changes in nerve signals during hard or unaccustomed efforts seem a major cause, especially when pace is too fast. Eating well, pacing sensibly, training for the distance and taking enough carbohydrate may help. Stretching gently often eases a cramp. Eating bananas or salt is not a reliable cure. Frequent cramps at rest or at night are worth mentioning to a doctor.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-072",
+  "title": "Taper week eating",
+  "tags": [
+   "taper",
+   "pre race week",
+   "week before race",
+   "race week food",
+   "reduce training eat",
+   "taper nutrition",
+   "week before marathon"
+  ],
+  "text": "During taper you train less, so energy needs fall, but keep eating regular balanced meals. Do not cut food drastically, since you want glycogen and body stores full. Keep protein steady, include familiar carbohydrate at each meal, and stay hydrated. Avoid trying new foods, restaurants or supplements. In the last two days, shift toward more carbohydrate and less fibre if you are racing longer than about 90 minutes.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-073",
+  "title": "Eating after a race",
+  "tags": [
+   "post race",
+   "after race food",
+   "race recovery",
+   "refuel after marathon",
+   "recovery after event",
+   "finish line food"
+  ],
+  "text": "After a long race, start with fluids and easy carbohydrate such as a banana, juice or milk, then eat a proper meal with carbohydrate and protein within a couple of hours. Appetite may be low after hard racing, so small portions often work. Include some salty foods. Keep eating well for the next few days, as muscles repair and glycogen refills. Alcohol can wait until you have eaten and rehydrated.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-074",
+  "title": "Long run fuelling ladder",
+  "tags": [
+   "long run fuel plan",
+   "long run nutrition",
+   "build fuelling",
+   "weekly long run",
+   "practice long run",
+   "progressive fuelling"
+  ],
+  "text": "Use long runs as a practice session. Start by taking about 30 g of carbohydrate per hour in runs beyond 75 minutes. If that feels fine, raise it by 10 to 15 g every week or two, aiming towards 60 g per hour or whatever your race plan needs. Practise with the exact drink or gel and the same timing. Note energy, nausea and how you feel afterwards. A quick written log helps you refine the plan.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-075",
+  "title": "Safe rate of weight loss for runners",
+  "tags": [
+   "weight loss",
+   "lose weight",
+   "how fast",
+   "0.5 kg per week",
+   "slow weight loss",
+   "fat loss rate",
+   "losing weight running"
+  ],
+  "text": "If you want to lose weight, a slow rate is safest for runners, around 0.25 to 0.5 kg per week. Faster loss tends to cost muscle, energy, mood and immunity, and can make training worse and injuries more likely. Be patient and judge progress over several weeks. This guidance is for healthy adults without medical conditions. If you have a health issue, are pregnant, or have a history of disordered eating, work with a doctor or registered dietitian.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-076",
+  "title": "A modest calorie deficit",
+  "tags": [
+   "calorie deficit",
+   "deficit size",
+   "cut calories",
+   "how many calories to cut",
+   "small deficit",
+   "weight loss plan",
+   "eat less"
+  ],
+  "text": "A modest deficit is better than a harsh one. Trimming roughly 300 to 500 kcal a day below maintenance is a common starting point for gradual loss. Make the cut by reducing extra snacks, sugary drinks, fried foods and oversized portions, not by skipping meals or the fuel around training. Keep protein high and carbohydrate adequate for your sessions. If your running gets worse, you feel constantly tired or you are getting sick often, ease the deficit.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-077",
+  "title": "Keep protein high when losing weight",
+  "tags": [
+   "protein deficit",
+   "muscle loss",
+   "preserve muscle",
+   "lean mass",
+   "high protein diet",
+   "losing weight protein",
+   "hold muscle"
+  ],
+  "text": "In a calorie deficit your body can break down muscle for energy. Eating enough protein, around 1.6 to 2.0 g/kg per day, plus regular strength work helps protect lean mass. Share it over meals and snacks. Foods like eggs, curd, paneer, dal, chana, fish, chicken, tofu and soya help. Pair this with enough carbohydrate to keep your key runs good, because running well matters more than a quick drop on the scale.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-078",
+  "title": "Do not diet before hard days",
+  "tags": [
+   "dieting hard training",
+   "fuel key sessions",
+   "diet vs training",
+   "long run low fuel",
+   "cut calories before long run",
+   "deficit timing"
+  ],
+  "text": "Hard days need fuel. Avoid cutting food sharply before intervals, long runs or races, because training on empty lowers quality, raises injury risk and slows recovery. If you want a deficit, create it on easy or rest days by modest portion changes, and keep full meals around quality sessions. Do not try to lose weight in the final weeks before a goal race. Weight loss is best done in a lighter training phase or the off-season.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-079",
+  "title": "Timing weight loss around your training",
+  "tags": [
+   "off season",
+   "weight loss timing",
+   "race build",
+   "cutting season",
+   "weight goals schedule",
+   "when to lose weight"
+  ],
+  "text": "Weight change is easier in the base or off-season, when training is lighter and you can focus on food habits. During a race build or peak weeks, aim to hold weight steady and fuel the work. A leaner body is not automatically faster, and chasing a very low weight can hurt performance and health. Pick a realistic healthy range with a clinician if you are unsure, and focus on consistent training and eating.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-080",
+  "title": "Signs you are under-fuelling",
+  "tags": [
+   "under fuelling",
+   "underfuelling",
+   "red-s",
+   "low energy availability",
+   "always tired",
+   "not eating enough",
+   "too little food",
+   "injuries"
+  ],
+  "text": "Eating too little for your training is called low energy availability, and it can lead to relative energy deficiency in sport. Warning signs include constant fatigue, poor performance that does not improve with rest, getting ill often, stress fractures or repeated injuries, feeling cold, low mood, poor sleep, dizziness, and in women missed or irregular periods. In men, reduced libido can be a sign. If you notice these, eat more and see a doctor or sports dietitian.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-081",
+  "title": "Missed periods in runners",
+  "tags": [
+   "missed period",
+   "amenorrhea",
+   "irregular periods",
+   "period stopped",
+   "menstrual",
+   "female runner",
+   "low energy",
+   "red-s women"
+  ],
+  "text": "Missed or irregular periods in a runner are not a normal training effect. They often signal that the body is not getting enough energy and can affect bone health and fertility. Do not wait to see if it fixes itself. Increase food and reduce training load if appropriate, and see a doctor, ideally one familiar with sports medicine, and a registered dietitian. This is general information, not a diagnosis, and other causes exist.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-082",
+  "title": "Avoid crash diets and extreme restriction",
+  "tags": [
+   "crash diet",
+   "fad diet",
+   "extreme diet",
+   "starvation",
+   "cleanse",
+   "detox",
+   "juice diet",
+   "very low calorie"
+  ],
+  "text": "Crash diets, juice cleanses, extreme restriction and cutting out whole food groups usually backfire for runners. They leave you short of energy, protein, iron and other nutrients, raise injury and illness risk, and often lead to rebound weight gain. They also make training feel awful. Sustainable change comes from slightly smaller portions, more whole foods, steady training and enough sleep. Be cautious of quick-fix promises, especially from unqualified sources.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-083",
+  "title": "Warning: food and weight thoughts out of control",
+  "tags": [
+   "eating disorder",
+   "disordered eating",
+   "obsessed with food",
+   "anorexia",
+   "bulimia",
+   "binge",
+   "food anxiety",
+   "body image"
+  ],
+  "text": "If thoughts about food, weight or body shape feel out of control, take over your day, make you skip meals, binge, purge or over-exercise, or you feel guilty after eating, please speak to a doctor, a registered dietitian or a mental health professional. Runners can be at higher risk because of the focus on weight and leanness. Asking for help early works best. This app cannot diagnose or treat, and if you feel unsafe, contact local emergency or crisis support.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-084",
+  "title": "How often to weigh yourself",
+  "tags": [
+   "weighing",
+   "scale",
+   "body weight",
+   "daily weighing",
+   "weigh in",
+   "body weight fluctuation",
+   "scale weight changes"
+  ],
+  "text": "Body weight can move by one to two kg in a day from water, food in the gut, salt, hormones and glycogen. Weighing daily can mislead and, for some people, cause stress. If you weigh at all, use the same time and conditions, such as morning after the toilet, and look at weekly averages. Training energy, fit of clothes, mood and performance are also useful markers. Skip the scale if it harms your relationship with food.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-085",
+  "title": "Healthy ways to gain weight or muscle",
+  "tags": [
+   "gain weight",
+   "underweight",
+   "gain muscle",
+   "bulk",
+   "eat more calories",
+   "weight gain runner",
+   "add mass"
+  ],
+  "text": "Some runners need to eat more, for example if they are underweight or losing weight unintentionally. Add energy gradually with extra meals and snacks: nuts, nut butter, milk, curd, paneer, rice, oats, dried fruit and olive oil or ghee in sensible amounts. Include strength training and enough protein. Unplanned weight loss, loss of appetite, or struggling to eat enough should be checked by a doctor.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-086",
+  "title": "Food first for vitamins and minerals",
+  "tags": [
+   "vitamins",
+   "minerals",
+   "micronutrients",
+   "multivitamin",
+   "food first",
+   "supplement need",
+   "balanced diet",
+   "fruit vegetables"
+  ],
+  "text": "Most healthy runners who eat a varied diet get enough vitamins and minerals from food. Colourful vegetables, fruit, whole grains, legumes, dairy or alternatives, nuts, seeds, eggs, fish or other protein-rich foods cover most needs. Supplements can help in specific cases, such as a diagnosed deficiency, strict vegan diets or limited food access, but they do not replace a good diet. A multivitamin does not improve performance when your diet already covers your needs.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-087",
+  "title": "Iron and endurance",
+  "tags": [
+   "iron",
+   "iron deficiency",
+   "anaemia",
+   "ferritin",
+   "iron supplement",
+   "low iron",
+   "tired runner",
+   "haemoglobin"
+  ],
+  "text": "Iron carries oxygen in the blood, and low iron can cause fatigue and poor performance. Runners, especially women, vegetarians and those with heavy periods, can be at higher risk. Do not self-prescribe iron tablets. Too much iron is harmful and can cause stomach upset. Ask a doctor for a blood test, usually including ferritin and haemoglobin, and follow their advice. Food sources include meat, fish, eggs, dal, chana, spinach, jaggery, seeds and fortified cereals.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-088",
+  "title": "Getting more iron from food",
+  "tags": [
+   "iron foods",
+   "absorb iron",
+   "vitamin c iron",
+   "spinach",
+   "rajma",
+   "iron rich",
+   "tea and iron",
+   "vegetarian iron"
+  ],
+  "text": "Iron from plant foods is absorbed less well than iron from meat. You can help absorption by pairing iron-rich foods with vitamin C, such as lemon on dal, citrus fruit, tomatoes or guava with the meal. Tea and coffee with meals can reduce absorption, so have them between meals. Plant sources include dal, rajma, chana, soy, leafy greens, sesame, pumpkin seeds and fortified foods. If a blood test shows deficiency, follow your doctor's plan.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-089",
+  "title": "Vitamin D",
+  "tags": [
+   "vitamin d",
+   "sunshine vitamin",
+   "vit d",
+   "bone health",
+   "sunlight",
+   "vitamin d deficiency",
+   "vitamin d supplement"
+  ],
+  "text": "Vitamin D helps bone and muscle health. The body makes it when skin is exposed to sunlight, but many people, even in sunny countries, have low levels because of indoor work, clothing, skin tone, pollution or latitude. Few foods have much of it: oily fish, egg yolks, and fortified foods. If you worry about your level, ask a doctor for a blood test before taking high-dose supplements, since too much can be harmful.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-090",
+  "title": "Calcium and bone health",
+  "tags": [
+   "calcium",
+   "bones",
+   "stress fracture",
+   "dairy",
+   "ragi",
+   "bone density",
+   "calcium sources",
+   "milk"
+  ],
+  "text": "Runners need strong bones, and calcium and vitamin D are part of that. Adults generally need about 1000 mg of calcium a day, though needs vary by age and sex. Food sources include milk, curd, paneer, cheese, ragi, sesame seeds, almonds, tofu set with calcium, small fish with bones and fortified plant milks. Getting enough energy overall also protects bones. Repeated stress fractures deserve a medical check, not just more supplements.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-091",
+  "title": "Vitamin B12 for vegans and vegetarians",
+  "tags": [
+   "b12",
+   "vitamin b12",
+   "vegan b12",
+   "vegetarian b12",
+   "fortified",
+   "b12 supplement",
+   "cobalamin"
+  ],
+  "text": "Vitamin B12 is found naturally mainly in animal foods such as meat, fish, eggs and dairy. Vegans do not get reliable B12 from plants, so they should use fortified foods or a supplement. Vegetarians who eat limited dairy or eggs may also run low. Low B12 can cause tiredness and nerve problems and can be mistaken for training fatigue. Ask a doctor or dietitian for a blood test and the right dose rather than guessing.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-092",
+  "title": "Magnesium, zinc and other minerals",
+  "tags": [
+   "magnesium",
+   "zinc",
+   "potassium",
+   "minerals runners",
+   "cramps magnesium",
+   "mineral supplements",
+   "trace minerals"
+  ],
+  "text": "Magnesium, zinc and potassium are important for muscles, nerves and immunity, and they are found in nuts, seeds, whole grains, legumes, leafy greens, fruit and dairy. A varied diet usually covers them. Magnesium supplements have not been shown to reliably stop cramps in healthy people, and high doses can cause diarrhoea. Zinc in large amounts can interfere with copper absorption. If you suspect a deficiency, get tested rather than self-treating.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-093",
+  "title": "Supplements with good evidence versus hype",
+  "tags": [
+   "supplements",
+   "which supplements work",
+   "evidence",
+   "sports supplements",
+   "do i need supplements",
+   "hype",
+   "ergogenic"
+  ],
+  "text": "Very few supplements have solid evidence for endurance performance. The best supported are caffeine, with a modest benefit, carbohydrate products during long efforts, and in some cases creatine for strength, beetroot juice and sodium bicarbonate for certain events. Most other products, such as fat burners, detox teas and BCAAs, offer little. Food, sleep and training matter far more. Spend money on good meals first, and talk to a dietitian before adding supplements.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-094",
+  "title": "Third-party tested supplements",
+  "tags": [
+   "supplement safety",
+   "banned substances",
+   "contaminated supplements",
+   "third party tested",
+   "informed sport",
+   "anti doping",
+   "batch tested"
+  ],
+  "text": "Supplements can be contaminated or contain ingredients not listed on the label, which is a risk for anyone who may be drug tested. If you compete under anti-doping rules, choose products from batch-tested programmes and check the label against your sport's rules. Be wary of miracle claims, proprietary blends and products that promise rapid fat loss or muscle gain. Check with a doctor if you take medicines, are pregnant or have a health condition.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-095",
+  "title": "Creatine and runners",
+  "tags": [
+   "creatine",
+   "creatine monohydrate",
+   "creatine running",
+   "strength supplement",
+   "creatine weight gain",
+   "creatine endurance"
+  ],
+  "text": "Creatine monohydrate is one of the best-studied supplements and helps short, explosive efforts and strength training. For distance runners its role is limited, and it often adds one to two kg of water weight, which may not suit you. It may be useful for a runner who also lifts, or for sprinting and hill efforts. Healthy adults often use about 3 to 5 g a day. Check with a doctor if you have kidney problems.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-096",
+  "title": "Beetroot juice and nitrate",
+  "tags": [
+   "beetroot juice",
+   "beet juice",
+   "nitrate",
+   "beet",
+   "nitrate supplement",
+   "beetroot performance",
+   "blood pressure beet"
+  ],
+  "text": "Beetroot juice contains nitrate, which the body converts to nitric oxide, and studies show a small improvement in some endurance efforts, mostly in less well-trained people. Results vary, and benefits may be small or absent in elite athletes. If you try it, take it about two to three hours before an event or hard session, and test it in training first. It can colour urine and stools pink, which is harmless, and may upset some stomachs. Ask a doctor if you take blood pressure medicines.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-097",
+  "title": "Sodium bicarbonate caution",
+  "tags": [
+   "sodium bicarbonate",
+   "baking soda",
+   "bicarb",
+   "buffering",
+   "soda loading",
+   "bicarbonate supplement",
+   "baking soda running"
+  ],
+  "text": "Sodium bicarbonate, or baking soda, may help very hard efforts lasting one to ten minutes, but it often causes bloating, nausea and diarrhoea, and it adds a lot of sodium. Evidence for long steady running or cycling is weak. It is not advisable to experiment before an important race. Anyone with high blood pressure, kidney disease or on a sodium-restricted diet should avoid it. Most runners do not need it.",
+  "src": "IOC consensus statement"
+ },
+ {
+  "id": "nu-098",
+  "title": "Supplements most runners can skip",
+  "tags": [
+   "bcaa",
+   "fat burner",
+   "detox",
+   "glutamine",
+   "collagen",
+   "pre workout",
+   "skip supplements",
+   "waste of money"
+  ],
+  "text": "Most runners do not need BCAAs, fat burners, detox products, high-dose antioxidants, or proprietary pre-workout powders. If you eat enough protein, BCAAs add nothing, and high-dose antioxidants may blunt training adaptation. Energy drinks and pre-workouts can contain high caffeine and other stimulants. Collagen and glutamine have little proof for running benefits. Put the money towards real food, good shoes and sleep.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-099",
+  "title": "Vegetarian runners",
+  "tags": [
+   "vegetarian",
+   "vegetarian diet",
+   "veg runner",
+   "lacto vegetarian",
+   "vegetarian athlete",
+   "veg protein",
+   "no meat"
+  ],
+  "text": "A well-planned vegetarian diet fully supports distance running. Make sure you get enough total energy and protein from dairy, eggs if eaten, legumes, soy, nuts and whole grains. Pay attention to iron, vitamin B12, zinc, calcium and omega-3 fats. Combine iron-rich foods with vitamin C, and consider blood tests if you feel unusually tired. A registered dietitian can help you fine-tune the plan if needed.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-100",
+  "title": "Vegan runners",
+  "tags": [
+   "vegan",
+   "vegan diet",
+   "plant based runner",
+   "vegan athlete",
+   "vegan nutrition",
+   "plant based",
+   "no dairy no eggs"
+  ],
+  "text": "Vegan diets can support endurance training when planned carefully. Eat enough calories, since plant foods can be bulky, and aim for the upper half of the protein range with soy, tofu, tempeh, lentils, beans and seitan. Use a B12 supplement or fortified foods, and pay attention to iron, calcium, vitamin D, iodine, zinc and omega-3 fats. Fortified plant milks help. Get regular blood tests, and see a dietitian if you are unsure.",
+  "src": "ACSM/AND joint position 2016"
+ },
+ {
+  "id": "nu-101",
+  "title": "Lactose intolerance",
+  "tags": [
+   "lactose",
+   "dairy free",
+   "lactose free",
+   "milk intolerance",
+   "dairy bloating",
+   "lactose intolerant",
+   "curd tolerance"
+  ],
+  "text": "If milk causes bloating, gas or diarrhoea, you may be lactose intolerant. Many people still tolerate curd, yoghurt, paneer and hard cheese better because they have less lactose, and lactose-free milk or enzyme tablets are options. Soy, oat and other plant milks work if they are fortified with calcium. Make sure you still get calcium and protein from other foods. Persistent digestive symptoms are worth a doctor's visit.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-102",
+  "title": "Gluten-free only if medically needed",
+  "tags": [
+   "gluten free",
+   "celiac",
+   "coeliac",
+   "gluten sensitivity",
+   "wheat free",
+   "gluten",
+   "gluten diet runner"
+  ],
+  "text": "Going gluten-free helps people with coeliac disease or a diagnosed wheat allergy or gluten sensitivity, but it does not improve performance in others. It can reduce fibre and some nutrients and make eating more expensive. If you suspect a problem, get tested for coeliac disease before cutting gluten, since testing needs gluten in your diet. If you do need gluten-free food, rice, millets, potatoes, oats labelled gluten-free and corn are good carbohydrate sources.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-103",
+  "title": "Indian carbohydrate sources for runners",
+  "tags": [
+   "rice",
+   "roti",
+   "poha",
+   "idli",
+   "dosa",
+   "upma",
+   "indian carbs",
+   "paratha"
+  ],
+  "text": "Indian meals offer plenty of runner-friendly carbohydrate. Good choices include rice, roti, poha, idli, dosa, upma, oats, khichdi, bananas, potatoes and sweet potatoes, dalia and millets such as ragi and jowar. For lighter pre-run options, pick idli, poha, banana or white rice, which digest easily. Keep deep-fried items like puri, samosa and heavy parathas for after training or easy days, because the fat slows digestion.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-104",
+  "title": "Indian protein sources for runners",
+  "tags": [
+   "dal",
+   "paneer",
+   "eggs",
+   "chana",
+   "rajma",
+   "curd",
+   "soya chunks",
+   "sattu"
+  ],
+  "text": "Everyday Indian foods give good protein. Eggs have around 6 g each, a cup of cooked dal roughly 10 to 15 g, 100 g of paneer around 18 g, a cup of curd 8 to 10 g, and chana and rajma around 12 to 15 g per cooked cup. Soya chunks are very high in protein, and sattu is a cheap protein-and-carbohydrate flour. Fish, chicken and sprouts are also useful. Aim to include a protein food at every meal.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-105",
+  "title": "Sattu for runners",
+  "tags": [
+   "sattu",
+   "sattu drink",
+   "roasted gram flour",
+   "sattu paratha",
+   "sattu sharbat",
+   "cheap protein",
+   "bihar sattu"
+  ],
+  "text": "Sattu is flour of roasted gram, giving both carbohydrate and protein at a low price, with about 20 g of protein per 100 g. Mix it with water, lemon, salt or jaggery as a drink, or knead it into rotis. It can be a good pre-run or recovery option and an easy way to add protein to a vegetarian diet. Start with small amounts, because high fibre can cause gas if you are not used to it.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-106",
+  "title": "Indian pre-run meals and snacks",
+  "tags": [
+   "indian pre run",
+   "banana",
+   "poha before run",
+   "idli before run",
+   "oats",
+   "toast",
+   "pre run indian",
+   "morning snack india"
+  ],
+  "text": "Easy pre-run choices that suit many people include a banana, a few dates, one or two idli with a little chutney, a small bowl of poha, curd rice, bread with jam or honey, or oats with milk. A glass of sattu drink or nimbu pani also works. Keep portions modest before an early run and a bit larger when you have two to three hours. Try them before key sessions.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-107",
+  "title": "Indian post-run meals",
+  "tags": [
+   "indian recovery meal",
+   "paneer roti",
+   "egg bhurji",
+   "dal rice",
+   "curd rice",
+   "lassi",
+   "chilla",
+   "post run indian"
+  ],
+  "text": "Good post-run Indian meals pair carbohydrate with protein: dal rice with curd, egg bhurji with roti, paneer paratha with curd, besan chilla with chutney, poha with peanuts and a glass of milk, rajma chawal, or khichdi with curd. Add vegetables when you can. A lassi, chaas or glass of milk works as a quick start when you cannot eat a full meal yet.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-108",
+  "title": "Mediterranean-style eating",
+  "tags": [
+   "mediterranean diet",
+   "olive oil",
+   "healthy diet",
+   "whole foods",
+   "fish",
+   "legumes",
+   "heart healthy",
+   "balanced eating pattern"
+  ],
+  "text": "A Mediterranean-style pattern is a healthy base for many runners. It centres on vegetables, fruit, legumes, whole grains, nuts, seeds, olive oil and fish, with moderate dairy and little processed food. It is naturally rich in fibre, unsaturated fat and many vitamins. Runners can adapt it by adding extra carbohydrate such as bread, rice, pasta or potatoes on heavier training days and around long sessions.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-109",
+  "title": "Budget-friendly fuelling",
+  "tags": [
+   "cheap food",
+   "budget",
+   "cheap running food",
+   "save money",
+   "low cost nutrition",
+   "affordable fuel",
+   "student runner"
+  ],
+  "text": "Good fuelling does not need expensive products. Cheap staples such as rice, roti, oats, potatoes, bananas, dal, chana, eggs, curd, seasonal fruit, peanuts and sattu cover almost everything. Make your own sports drink with water, sugar or jaggery, lemon and a pinch of salt. Buy seasonal produce, cook in batches and carry a banana or dates on runs instead of gels. Gels are convenient, but optional.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-110",
+  "title": "Alcohol and running",
+  "tags": [
+   "alcohol",
+   "beer",
+   "drinking",
+   "wine",
+   "hangover",
+   "alcohol recovery",
+   "drinks and training",
+   "alcohol sleep"
+  ],
+  "text": "Alcohol is not a recovery drink. It adds calories without much nutrition, disturbs sleep, dehydrates, and heavy drinking after hard training interferes with recovery and refuelling. If you drink, keep it moderate, eat and rehydrate first, and avoid it before key sessions and the night before long runs and races. Expect worse sleep and a heavier next-day run even after a few drinks. Alcohol limits are lower for some people, so follow local health guidance.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-111",
+  "title": "Sleep and eating",
+  "tags": [
+   "sleep",
+   "sleep and food",
+   "late night eating",
+   "sleep diet",
+   "poor sleep hunger",
+   "sleep recovery",
+   "tired eating"
+  ],
+  "text": "Poor sleep raises hunger and cravings for sugary and fatty foods and makes recovery harder. Aim for seven to nine hours when possible. Eat dinner two to three hours before bed if you can, avoid heavy or spicy meals late, and go easy on caffeine after midday. A small carbohydrate and protein snack, like milk and a banana, can help if you train late or wake up hungry. Prioritise sleep before cutting more calories.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-112",
+  "title": "Smart snacks for runners",
+  "tags": [
+   "snacks",
+   "healthy snacks",
+   "runner snacks",
+   "snack ideas",
+   "between meals",
+   "afternoon snack",
+   "peanuts",
+   "fruit snack"
+  ],
+  "text": "Snacks help fill the energy gap between meals and around training. Good options are fruit with curd, a handful of nuts and raisins, roasted chana, peanut chikki, boiled eggs, sprouts chaat, makhana, a milk or banana shake, or whole grain toast with peanut butter. Match the snack to the job: carbohydrate before a run, carbohydrate with protein after, and protein with fibre when you are just hungry between meals.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-113",
+  "title": "Eating while travelling",
+  "tags": [
+   "travel food",
+   "travelling",
+   "race travel",
+   "trip eating",
+   "hotel food",
+   "flight food",
+   "eating away from home",
+   "race trip"
+  ],
+  "text": "When travelling for a race or trip, pack familiar staples such as oats, bars, bananas, dates, bread, peanut butter and your usual gels. Eat meals you know in the 48 hours before an event, be careful with street food, raw salads and untreated water to avoid stomach upsets, and keep drinking safe water. Plan where to eat on arrival, and book somewhere with simple carbohydrate-rich options near the venue.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-114",
+  "title": "Eating on the go and meal prep",
+  "tags": [
+   "meal prep",
+   "batch cooking",
+   "busy schedule",
+   "time saving",
+   "prepare meals",
+   "busy runner",
+   "lunch box",
+   "planning food"
+  ],
+  "text": "A little planning makes good fuelling easier. Cook rice, dal, vegetables or chana in batches, and keep eggs, curd, fruit and nuts ready. Pack a lunch box and a snack so you do not skip meals. Set a regular routine, because irregular, rushed eating is a common reason runners under-fuel. Keep a banana or dates in your bag for emergencies, and plan the meal before and after your run.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-115",
+  "title": "Eating for hot-weather training",
+  "tags": [
+   "hot weather eating",
+   "summer food",
+   "eating in heat",
+   "appetite in heat",
+   "heat nutrition",
+   "light meals",
+   "cooling foods"
+  ],
+  "text": "In hot weather appetite often drops, but you still need energy and fluid. Choose lighter, cooler meals such as curd rice, fruit, buttermilk, salads with a carbohydrate base and soups, and eat smaller portions more often. Keep salt in your diet, particularly if you sweat a lot, and sip fluids throughout the day. After a long hot run, a salty snack plus fluid helps recovery.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-116",
+  "title": "Pregnancy, illness and medical conditions",
+  "tags": [
+   "medical conditions",
+   "pregnancy",
+   "diabetes",
+   "doctor",
+   "dietitian",
+   "see a clinician",
+   "chronic illness",
+   "medicines"
+  ],
+  "text": "The nutrition guidance here is general information for healthy adults and is not medical advice. If you are pregnant or breastfeeding, have diabetes, kidney, heart, digestive or thyroid conditions, take regular medicines, or have a history of disordered eating, you need individual advice. A doctor or registered dietitian can set safe targets for food, fluids and supplements. Seek help promptly for chest pain, fainting, severe weakness or persistent symptoms.",
+  "src": "general sports nutrition guidance"
+ },
+ {
+  "id": "nu-117",
+  "title": "Finding a registered dietitian",
+  "tags": [
+   "dietitian",
+   "nutritionist",
+   "professional help",
+   "sports dietitian",
+   "who to ask",
+   "qualified advice",
+   "nutrition expert"
+  ],
+  "text": "A registered dietitian or sports dietitian can create a personal plan for your training, medical needs, food preferences and budget. Look for proper qualifications and registration rather than relying on anyone calling themselves a nutritionist. Bring your training schedule, a few days of what you eat, any blood test results and your goals. This is especially useful for weight changes, medical conditions, vegan diets, repeated injuries or stomach trouble.",
+  "src": "general sports nutrition guidance"
+ }
+]

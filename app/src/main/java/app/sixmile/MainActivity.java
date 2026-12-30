@@ -61,6 +61,7 @@ public class MainActivity extends Activity {
     private static final int REQ_PERM = 2;
     private static final String ECHO_PKG = "dev.brahmkshatriya.echo";
     private WebView web;
+    private Coach coach;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -94,7 +95,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(false);
         // OpenStreetMap asks apps to identify themselves when loading map tiles.
-        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.21 (+https://github.com/roonvie/6-mile)");
+        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.22 (+https://github.com/roonvie/6-mile)");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -154,6 +155,29 @@ public class MainActivity extends Activity {
         }
         final Uri uri = data.getData();
         new Thread(() -> readExport(uri)).start();
+    }
+
+    private Coach coachObj() {
+        if (coach == null) {
+            coach = new Coach(getFilesDir(), new Coach.Host() {
+                @Override
+                public void js(String code) {
+                    MainActivity.this.js(code);
+                }
+
+                @Override
+                public void keepAwake(boolean on) {
+                    runOnUiThread(() -> MainActivity.this.keepAwake(on));
+                }
+            });
+        }
+        return coach;
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= TRIM_MEMORY_RUNNING_LOW && coach != null) coach.releaseIfIdle();
     }
 
     private void js(final String code) {
@@ -870,6 +894,36 @@ public class MainActivity extends Activity {
             } catch (Throwable t) {
                 return false;
             }
+        }
+
+        @JavascriptInterface
+        public String coachState() {
+            return coachObj().state();
+        }
+
+        @JavascriptInterface
+        public void coachDownload() {
+            coachObj().download();
+        }
+
+        @JavascriptInterface
+        public void coachCancel() {
+            coachObj().cancelDownload();
+        }
+
+        @JavascriptInterface
+        public void coachDelete() {
+            coachObj().delete();
+        }
+
+        @JavascriptInterface
+        public void coachAsk(String prompt, int maxTokens, float temp) {
+            coachObj().ask(prompt, maxTokens, temp);
+        }
+
+        @JavascriptInterface
+        public void coachStop() {
+            coachObj().stop();
         }
 
         @JavascriptInterface
