@@ -95,7 +95,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(false);
         // OpenStreetMap asks apps to identify themselves when loading map tiles.
-        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.22 (+https://github.com/roonvie/6-mile)");
+        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.24 (+https://github.com/roonvie/6-mile)");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -159,7 +159,7 @@ public class MainActivity extends Activity {
 
     private Coach coachObj() {
         if (coach == null) {
-            coach = new Coach(getFilesDir(), new Coach.Host() {
+            coach = new Coach(MainActivity.this, new Coach.Host() {
                 @Override
                 public void js(String code) {
                     MainActivity.this.js(code);
@@ -902,8 +902,8 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void coachDownload() {
-            coachObj().download();
+        public void coachDownload(String id) {
+            coachObj().download(id);
         }
 
         @JavascriptInterface
@@ -912,13 +912,13 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void coachDelete() {
-            coachObj().delete();
+        public void coachDelete(String id) {
+            coachObj().delete(id);
         }
 
         @JavascriptInterface
-        public void coachAsk(String prompt, int maxTokens, float temp) {
-            coachObj().ask(prompt, maxTokens, temp);
+        public void coachAsk(String id, String prompt, int maxTokens, float temp) {
+            coachObj().ask(id, prompt, maxTokens, temp);
         }
 
         @JavascriptInterface

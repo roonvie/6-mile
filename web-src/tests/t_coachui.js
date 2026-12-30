@@ -11,9 +11,9 @@ const csv=process.env.REAL_CSV&&fs.existsSync(process.env.REAL_CSV)?fs.readFileS
     const pts=[];let la=26.14,lo=91.74;for(let i=0;i<2400;i++){const a=i/2400*Math.PI*2;pts.push([+(26.14+Math.sin(a)*.012+Math.sin(a*5)*.001).toFixed(6),+(91.74+(1-Math.cos(a))*.012).toFixed(6),+(55+Math.sin(a*3)*12).toFixed(1),i])}
     const rec={id:'r1',type:'Run',start:Date.now()-3*864e5,el:2400,dist:7200,gain:96,name:'',gear:'Pegasus 41',pts};
     window.__sent=[];window.__rec='idle';window.__el=0;
-    window.__m={cpu:true,installed:false,downloading:false,part:0};window.__asks=[];
-    window.Android={coachState(){return JSON.stringify(window.__m)},coachDownload(){window.__m.downloading=true;let d=0;const t=setInterval(()=>{d+=27e6;window.onCoachProgress(d,271e6);if(d>=271e6){clearInterval(t);window.__m={cpu:true,installed:true,downloading:false,part:0};window.onCoachDownload(true,'')}},60)},coachCancel(){},coachDelete(){window.__m={cpu:true,installed:false,downloading:false,part:0};window.onCoachDeleted()},coachStop(){},
-      coachAsk(p,n,t){window.__asks.push(p);setTimeout(()=>window.onCoachLoading(),10);const txt=window.__reply||'To raise your VO2 max, do hard intervals of 3 to 5 minutes at about 8 out of 10 effort, with easy jogging between. Two sessions a week is plenty.';let i=0;const tm=setInterval(()=>{window.onCoachToken(txt.slice(i,i+12));i+=12;if(i>=txt.length){clearInterval(tm);window.onCoachDone(txt.length)}},40)},
+    window.__ms={low:{installed:false,part:0},mid:{installed:false,part:0},high:{installed:false,part:0}};window.__m={cpu:true,ramMb:7400,cores:8,downloading:'',models:window.__ms};window.__asks=[];
+    window.Android={coachState(){return JSON.stringify(window.__m)},coachDownload(id){window.__m.downloading=id;let d=0;const t=setInterval(()=>{d+=80e6;window.onCoachProgress(d,1280e6);if(d>=1280e6){clearInterval(t);window.__ms[id]={installed:true,part:0};window.__m.downloading='';window.onCoachDownload(true,'',id)}},60)},coachCancel(){},coachDelete(){window.__ms={low:{installed:false,part:0},mid:{installed:false,part:0},high:{installed:false,part:0}};window.__m={cpu:true,ramMb:7400,cores:8,downloading:'',models:window.__ms};window.onCoachDeleted()},coachStop(){},
+      coachAsk(id,p,n,t){window.__asks.push(id+'|'+p);setTimeout(()=>window.onCoachLoading(),10);const txt=window.__reply||'To raise your VO2 max, do hard intervals of 3 to 5 minutes at about 8 out of 10 effort, with easy jogging between. Two sessions a week is plenty.';let i=0;const tm=setInterval(()=>{window.onCoachToken(txt.slice(i,i+12));i+=12;if(i>=txt.length){clearInterval(tm);window.onCoachDone(txt.length)}},40)},
       pickExport(){},saveImage(){return true},hasSaved(){return true},clearSaved(){},
       loadSaved(){setTimeout(()=>{window.__nx=btoa(unescape(encodeURIComponent(c)));window.onNativeExport('activities.csv',true)},50)},
       loadRecorded(){return JSON.stringify(window.__saved||[rec])},saveRecorded(j){window.__saved=JSON.parse(j);return true},
@@ -42,11 +42,12 @@ const csv=process.env.REAL_CSV&&fs.existsSync(process.env.REAL_CSV)?fs.readFileS
   await p.evaluate(()=>window.scrollTo(0,900));await shot('c_eat2');
   await p.evaluate(()=>window.scrollTo(0,0));
   await p.click('#coachTabs .chip >> nth=2');await shot('c_ask_dl');
-  await p.click('[data-ca="dlstart"]');await p.waitForTimeout(700);await shot('c_ask_prog');
+  await shot('c_models');await p.click('[data-ca="dlstart"][data-id="mid"]');await p.waitForTimeout(500);await shot('c_ask_prog');
   await p.waitForSelector('[data-ca="ask"]',{timeout:8000});await shot('c_ask_ready');
   await p.fill('#askQ','how do I raise my vo2 max');await p.click('[data-ca="ask"]');await p.waitForTimeout(300);await shot('c_ask_stream');
   await p.waitForFunction(()=>!document.getElementById('askGo').disabled,null,{timeout:8000});await shot('c_ask_done');
-  console.log('prompt sent:',await p.evaluate(()=>window.__asks[0].slice(0,700)));
+  console.log('prompt sent:',await p.evaluate(()=>window.__asks[0].slice(0,60)+' ... '+window.__asks[0].slice(-90)));
+  await p.click('[data-ca="dlstart"][data-id="low"]');await p.waitForSelector('[data-ca="use"]',{timeout:8000});await shot('c_models2');await p.click('[data-ca="use"]');await p.fill('#askQ','how do I raise my vo2 max');await p.click('[data-ca="ask"]');await p.waitForFunction(()=>!document.getElementById('askGo').disabled,null,{timeout:8000});console.log('second model id sent:',await p.evaluate(()=>window.__asks[window.__asks.length-1].slice(0,6)));
   await p.evaluate(()=>{window.__reply='You should run 99 km every day for 7 weeks.'});
   await p.click('[data-ca="week"]');await p.waitForFunction(()=>!document.getElementById('askGo').disabled,null,{timeout:8000});
   console.log('week note after bad-number guard:',await p.$eval('#askOut',e=>e.textContent));

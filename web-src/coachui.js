@@ -196,32 +196,53 @@ function modelState(){
   return null;
 }
 const SUGG=['How do I raise my VO2 max?','What should I eat before a long run?','Why do my legs feel heavy?','How do I stop getting side stitches?'];
+const MODELS_UI=[
+  {id:'low',tier:'Basic',name:'SmolLM2 360M',size:'271 MB',mb:271,fit:'Budget and older phones. About 4 GB of RAM is enough.',note:'Fastest and lightest. Short, plain answers that can miss detail.',pre:''},
+  {id:'mid',tier:'Balanced',name:'Qwen3 0.6B',size:'484 MB',mb:484,fit:'Mid-range phones with 6 GB of RAM or more.',note:'Follows instructions better and explains more clearly. Replies take longer.',pre:'<think>\n\n</think>\n\n'},
+  {id:'high',tier:'Smartest',name:'Qwen3 1.7B',size:'1.3 GB',mb:1280,fit:'High-end phones with 8 GB of RAM or more.',note:'The best answers of the three. Slowest to reply, and uses the most battery and memory.',pre:'<think>\n\n</think>\n\n'}
+];
+const MKEY='sm-coach-model';
+function recModel(m){const r=m&&m.ramMb||0;return r>=7000?'high':r>=5000?'mid':'low'}
+function activeModel(m){
+  if(!m||!m.models)return null;
+  let want='';try{want=store.get(MKEY)||''}catch(_){}
+  const order=[want,recModel(m),'high','mid','low'];
+  for(const id of order)if(id&&m.models[id]&&m.models[id].installed)return MODELS_UI.find(x=>x.id===id);
+  return null;
+}
+function cleanAns(t){return String(t||'').replace(/<think>[\s\S]*?<\/think>/g,'').replace(/<think>[\s\S]*$/,'').replace(/<\|im_end\|>[\s\S]*$/,'').trim()}
+function modelRow(m,x,act){
+  const st=m.models[x.id]||{},dl=m.downloading===x.id,rec=recModel(m)===x.id,busy=!!m.downloading&&!dl;
+  const pct=dl&&CS.dl&&CS.dl.id===x.id&&CS.dl.total?Math.round(CS.dl.done/CS.dl.total*100):(st.part>0?Math.round(st.part/(x.mb*1e6)*100):0);
+  let h='<div class="mrow'+(act&&act.id===x.id?' on':'')+'"><div class="mt"><b>'+x.tier+' · '+x.name+'</b>'+(rec?'<span class="tag2">Recommended for this phone</span>':'')+'<small>'+x.size+' · '+x.fit+'</small><small>'+x.note+'</small></div><div class="ma">';
+  if(dl)h+='<button class="btn ghost" type="button" data-ca="dlstop">Pause</button>';
+  else if(st.installed)h+=(act&&act.id===x.id?'<span class="inuse">In use</span>':'<button class="btn" type="button" data-ca="use" data-id="'+x.id+'">Use</button>')+'<button class="link danger" type="button" data-ca="dldel" data-id="'+x.id+'">Remove</button>';
+  else h+='<button class="btn'+(rec?'':' ghost')+'" type="button" data-ca="dlstart" data-id="'+x.id+'"'+(busy?' disabled':'')+'>'+(st.part>0?'Resume '+pct+'%':'Download')+'</button>';
+  h+='</div>';
+  if(dl)h+='<div class="mp"><div class="prog"><i id="dlbar" style="width:'+pct+'%"></i></div><p class="note" id="dltxt">Downloading… '+pct+'%</p></div>';
+  return h+'</div>';
+}
 function askHtml(P,plan){
   const m=CS.model=modelState();
   let h='';
-  if(!m){h+='<section class="card flat"><h3>Ask the coach</h3><p class="note">The on-device coach runs in the Android app.</p></section>';return h}
+  if(!m||!m.models){h+='<section class="card flat"><h3>Ask the coach</h3><p class="note">The on-device coach runs in the Android app.</p></section>';return h}
   if(!m.cpu){h+='<section class="card flat"><h3>Ask the coach</h3><p class="note">This phone cannot run the coach model. It needs a 64-bit ARM phone from the last several years. Your plan and eating targets still work.</p></section>';return h}
-  if(!m.installed){
-    const pct=CS.dl&&CS.dl.total?Math.round(CS.dl.done/CS.dl.total*100):(m.part>0?Math.round(m.part/271e6*100):0);
-    h+='<section class="card flat"><h3>Ask the coach</h3><p class="note">Download a small language model to answer questions about training and eating. It is SmolLM2 360M, about 271 MB, and it runs on your phone with no account. Use Wi-Fi if you can. The plan and eating targets do not need it.</p>';
-    if(m.downloading)h+='<div class="prog" style="margin:12px 0 6px"><i id="dlbar" style="width:'+pct+'%"></i></div><p class="note" id="dltxt">Downloading… '+pct+'%</p><button class="btn ghost big" type="button" data-ca="dlstop">Pause</button>';
-    else h+='<button class="btn big" type="button" data-ca="dlstart">'+(m.part>0?'Resume download ('+pct+'%)':'Download the coach model')+'</button>';
-    if(CS.dl&&CS.dl.err)h+='<p class="note">'+esc(CS.dl.err)+'</p>';
-    h+='</section>';
-    return h;
-  }
-  h+='<section class="card flat field"><h3>Ask the coach</h3><p class="note">A small model that reads short notes on training and nutrition. It can be wrong. Treat it as a pointer, and see a coach or doctor for anything serious.</p>';
+  const act=activeModel(m),gb=m.ramMb?Math.ceil(m.ramMb/1024):0;
+  h+='<section class="card flat"><h3>Coach model</h3><p class="note">The model answers questions on your phone with no account. Bigger models answer better but need more memory and take longer. Download one once, on Wi-Fi if you can. Even the biggest is far smaller than the AI in chat apps, so expect short, simple answers. The plan and eating targets do not need a model.'+(gb?' This phone has about '+gb+' GB of RAM.':'')+'</p><div class="mlist">'+MODELS_UI.map(x=>modelRow(m,x,act)).join('')+'</div>';
+  if(CS.dl&&CS.dl.err)h+='<p class="note">'+esc(CS.dl.err)+'</p>';
+  h+='</section>';
+  if(!act)return h;
+  h+='<section class="card flat field"><h3>Ask the coach</h3><p class="note">It reads short notes on training and nutrition. It can be wrong. Treat it as a pointer, and see a coach or doctor for anything serious.</p>';
   h+='<div class="chips scroll" role="group" aria-label="Examples">'+SUGG.map(q=>'<button type="button" class="chip" data-ca="sugg" data-q="'+esc(q)+'">'+esc(q)+'</button>').join('')+'</div>';
   h+='<label class="lbl" for="askQ">Your question</label><textarea id="askQ" class="num" rows="2" maxlength="240" placeholder="Ask about your plan, pace, food or recovery">'+esc(CS.q)+'</textarea>';
   h+='<div class="row2"><button class="btn" type="button" data-ca="ask" id="askGo">Ask</button><button class="btn ghost" type="button" data-ca="week">Summarise my week</button></div></section>';
   h+='<section class="card flat" id="askOutWrap" hidden><p class="lbl" id="askQ1"></p><p class="ans" id="askOut" aria-live="polite"></p><p class="note" id="askSrc"></p><p class="note" id="askWarn"></p><button class="link" type="button" data-ca="askstop" id="askStop" hidden>Stop</button></section>';
-  h+='<button class="link danger" type="button" data-ca="dldel">Remove the model from this phone</button>';
   return h;
 }
 function paintAsk(){
   const a=CS.ask;if(!a)return;
   const w=$('askOutWrap');if(!w)return;
-  w.hidden=false;$('askQ1').textContent=a.label||a.q;$('askOut').textContent=a.a||(a.busy?(a.loading?'Loading the model…':'Thinking…'):'');
+  w.hidden=false;$('askQ1').textContent=a.label||a.q;$('askOut').textContent=cleanAns(a.a)||(a.busy?(a.loading?'Loading the model…':'Thinking…'):'');
   $('askSrc').textContent=a.src&&a.src.length?'Based on: '+a.src.join(' · '):'';
   $('askWarn').textContent=a.warn||'';
   $('askStop').hidden=!a.busy;const g=$('askGo');if(g)g.disabled=!!a.busy;
@@ -234,6 +255,8 @@ function runAsk(q,kind){
   q=String(q||'').trim();
   if(kind!=='week'&&q.length<3){toast('Type a question first.');return}
   if(RED.test(q)){CS.ask={q,label:q,a:'That sounds like something to check with a doctor. If it is urgent, stop exercising and call your local emergency number. The coach cannot help with this.',src:[],busy:false};paintAsk();return}
+  const mst=modelState(),am=activeModel(mst);
+  if(!am){toast('Download a coach model first.');return}
   const facts=factsText(P,plan,acts);
   let notes=[],label=q,user;
   if(kind==='week'){
@@ -244,10 +267,10 @@ function runAsk(q,kind){
     if(!notes.length){CS.ask={q,label:q,a:'I do not have notes on that. Try asking about pace, intervals, long runs, recovery, injuries, fuelling or hydration, or ask a coach or doctor.',src:[],busy:false};paintAsk();return}
     user='NOTES:\n'+notes.map((n,i)=>'['+(i+1)+'] '+n.title+'. '+n.text).join('\n')+'\n\nRUNNER FACTS:\n'+facts+'\n\nQUESTION: '+q;
   }
-  CS.ask={q,label,a:'',src:notes.map(n=>n.title),busy:true,loading:false,facts:facts+' '+notes.map(n=>n.text).join(' ')+' '+q,kind,tries:1,sys:SYS,user,nn:notes};
+  CS.ask={q,label,a:'',src:notes.map(n=>n.title),busy:true,loading:false,facts:facts+' '+notes.map(n=>n.text).join(' ')+' '+q,kind,tries:1,sys:SYS,user,nn:notes,mid:am.id,pre:am.pre};
   CS.q='';const t=$('askQ');if(t)t.value='';
   paintAsk();
-  AND.coachAsk(chatML(SYS,user),kind==='week'?140:220,0.3);
+  AND.coachAsk(am.id,chatML(SYS,user,am.pre),kind==='week'?140:220,0.3);
 }
 window.onCoachLoading=function(){if(CS.ask){CS.ask.loading=true;paintAsk()}};
 window.onCoachToken=function(s){const a=CS.ask;if(!a||!a.busy)return;a.loading=false;a.a+=s;paintAsk()};
@@ -256,13 +279,13 @@ window.onCoachDone=function(rc){
   if(rc===-2&&a.nn&&a.nn.length>1&&a.tries<2){
     a.tries++;a.nn=a.nn.slice(0,1);a.a='';a.src=a.nn.map(n=>n.title);
     const user='NOTES:\n[1] '+a.nn[0].title+'. '+a.nn[0].text+'\n\nQUESTION: '+a.q;
-    paintAsk();AND.coachAsk(chatML(a.sys,user),160,0.3);return;
+    paintAsk();AND.coachAsk(a.mid,chatML(a.sys,user,a.pre),160,0.3);return;
   }
   a.busy=false;a.loading=false;
   if(rc===-3){a.a='The model could not load. Remove it and download it again.'}
   else if(rc<0&&!a.a){a.a=rc===-9?'The coach is still answering. Wait a moment.':'Something went wrong while answering. Try again.'}
   else{
-    a.a=a.a.replace(/<\|im_end\|>.*$/s,'').trim();
+    a.a=cleanAns(a.a);
     if(!a.a)a.a='I could not come up with an answer. Try rephrasing the question.';
     const bad=numbersOk(a.a,a.facts||'');
     if(a.kind==='week'&&bad.length){a.a=weekTemplate()}
@@ -276,8 +299,8 @@ function weekTemplate(){
   const w=plan.weeks[wi],ws=weekStatus(plan,wi,coachActs(),now);
   return 'Week '+w.n+' of '+plan.N+': you have run '+distT(ws.actual)+' of the planned '+distT(w.km)+(ws.due?' and finished '+ws.done+' of '+ws.due+' sessions so far. ':'. ')+(ws.done>=ws.due?'You are on track, so keep the easy days easy.':'Some sessions slipped, which is fine. Do not squeeze them in. Carry on with what is next.');
 }
-window.onCoachProgress=function(done,total){CS.dl={done,total};const bar=$('dlbar');if(bar){const p=Math.round(done/total*100);bar.style.width=p+'%';const t=$('dltxt');if(t)t.textContent='Downloading… '+p+'% ('+Math.round(done/1e6)+' of '+Math.round(total/1e6)+' MB)'}};
-window.onCoachDownload=function(ok,err){CS.dl=ok?null:{err};if(ok)toast('Coach model ready.');if(TAB==='coach'&&CS.sub==='ask')renderCoach()};
+window.onCoachProgress=function(done,total){CS.dl={id:(CS.dlId||''),done,total};const bar=$('dlbar');if(bar){const p=Math.round(done/total*100);bar.style.width=p+'%';const t=$('dltxt');if(t)t.textContent='Downloading… '+p+'% ('+Math.round(done/1e6)+' of '+Math.round(total/1e6)+' MB)'}};
+window.onCoachDownload=function(ok,err,id){CS.dl=ok?null:{err};if(ok){try{store.set(MKEY,id)}catch(_){}toast('Coach model ready.')}if(TAB==='coach'&&CS.sub==='ask')renderCoach()};
 window.onCoachDeleted=function(){CS.ask=null;CS.dl=null;toast('Model removed.');if(TAB==='coach'&&CS.sub==='ask')renderCoach()};
 
 /* ---------- clicks and inputs ---------- */
@@ -310,9 +333,10 @@ function coachClick(e){
     }else rebuildFrom(plan,P,wi,w.easy||plan.easyWeeks[wi]?Math.max(8,w.km/(w.easy?.7:1)):w.km,st);
     cset(CK.plan,plan);toast(plan.easyWeeks[wi]?'This week is now easy.':'Easy week removed.');renderCoach();return;
   }
-  if(a==='dlstart'){CS.dl={done:0,total:0};AND.coachDownload();setTimeout(renderCoach,200);return}
+  if(a==='dlstart'){CS.dlId=c.dataset.id;CS.dl={id:c.dataset.id,done:0,total:0};AND.coachDownload(c.dataset.id);setTimeout(renderCoach,250);return}
+  if(a==='use'){try{store.set(MKEY,c.dataset.id)}catch(_){}CS.ask=null;renderCoach();return}
   if(a==='dlstop'){AND.coachCancel();return}
-  if(a==='dldel'){AND.coachDelete();return}
+  if(a==='dldel'){AND.coachDelete(c.dataset.id);return}
   if(a==='sugg'){const t=$('askQ');if(t)t.value=c.dataset.q;CS.q=c.dataset.q;runAsk(c.dataset.q);return}
   if(a==='ask'){const t=$('askQ');runAsk(t?t.value:CS.q);return}
   if(a==='week'){runAsk('','week');return}
