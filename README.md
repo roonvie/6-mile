@@ -11,7 +11,7 @@
 
 <p align="center">
   <img alt="Android 10 and up" src="https://img.shields.io/badge/Android-10%2B-2338F2?style=flat-square">
-  <img alt="Internet only for map tiles" src="https://img.shields.io/badge/internet-map%20tiles%20only-0D1538?style=flat-square">
+  <img alt="Internet for maps and one model download" src="https://img.shields.io/badge/internet-maps%20%2B%20model%20download-0D1538?style=flat-square">
   <img alt="Plain HTML, CSS and JavaScript inside a WebView" src="https://img.shields.io/badge/built%20with-WebView%20%2B%20Canvas-0D1538?style=flat-square">
 </p>
 
@@ -28,6 +28,7 @@ Four tabs, with Story at the bottom left:
 - **Story** is the recap: yearly and monthly story slides, exported as video.
 - **Home** shows this week, last week, gear alerts and a feed of your activities. Tap one for its page: stats, route, elevation, splits per kilometer or mile and best efforts.
 - **Record** tracks a run, walk, ride or hike with GPS, even with the screen off. It also has play, pause and skip buttons for Echo Music or any other music app, and can import a GPX file.
+- **Coach** builds a training plan from your own runs. Pick a goal (run faster, run longer, raise VO2 max), how many days you can train and how long the plan should be. Paces come from your recent runs with the Daniels VDOT formulas. Weekly distance rises gently, every fourth week is lighter, and the plan re-checks itself each week against what you actually ran. **Eat** gives calorie, protein, carb and fat targets for each day type, plus fuelling around each run. **Ask** is a small language model (SmolLM2 360M, about 271 MB, downloaded once) that answers questions from about 330 short notes on training and nutrition. The plan and eating targets come from code, not from the model, and work without it.
 - **You** holds personal records, weekly, monthly and yearly goals, gear mileage with replace-soon warnings, a calendar of the last 26 weeks, weekly totals and settings.
 
 Recorded activities join your Strava export in the recap. Routes are drawn on an OpenStreetMap street map, live while recording and on each saved activity. The map needs mobile data or Wi-Fi and falls back to a plain line when offline. You can switch it off under You, Data. Map data © OpenStreetMap contributors.
@@ -68,7 +69,7 @@ Every slide card has a **Post** button that sends it straight to Instagram as a 
 3. Open 6 Mile, tap **Load my Strava export** and pick the zip. `activities.csv` works too.
 4. Choose a year or month, then tap **Post** on any slide, or open a slide and tap **Save video** or **Share to Instagram**.
 
-Works with a free Strava account. Nothing is uploaded: the app reads the file on the phone. Its only internet use is loading map tiles from OpenStreetMap. The app keeps a private copy of your activities, so they are still there next time you open it. Load a new export to replace them, or clear the app's storage in Android settings.
+Works with a free Strava account. Nothing is uploaded: the app reads the file on the phone. Its only internet use is loading map tiles from OpenStreetMap and, if you choose, downloading the coach model once from Hugging Face. The app keeps a private copy of your activities, so they are still there next time you open it. Load a new export to replace them, or clear the app's storage in Android settings.
 
 ## Install
 
@@ -92,7 +93,7 @@ The fonts (Hanken Grotesk and Schibsted Grotesk) are bundled, so the app works o
 
 ## Build it yourself
 
-Open the folder in Android Studio and run the `app` configuration, or run `gradle assembleDebug` with JDK 17 and the Android SDK 34.
+Clone llama.cpp into the native folder first: `git clone --depth 1 --branch b5900 https://github.com/ggml-org/llama.cpp app/src/main/cpp/llama.cpp`. Then open the folder in Android Studio and run the `app` configuration, or run `gradle assembleDebug` with JDK 17, the Android SDK 34, the NDK and CMake. The coach only runs on 64-bit ARM phones, so the app is built for arm64-v8a.
 
 ## Video
 

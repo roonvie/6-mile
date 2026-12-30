@@ -6,3 +6,4 @@ local.properties
 .idea/
 app/src/main/cpp/llama.cpp
 .cxx/
+web-src/kb.js
