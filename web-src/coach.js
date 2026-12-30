@@ -309,6 +309,7 @@ function numbersOk(out,facts){
   const bad=(String(out).match(/\d+(?:\.\d+)?/g)||[]).filter(n=>!have.has(n));
   return bad;
 }
-function chatML(system,user){
-  return '<|im_start|>system\n'+system+'<|im_end|>\n<|im_start|>user\n'+user+'<|im_end|>\n<|im_start|>assistant\n';
+/* pre: text placed at the start of the reply. Qwen3 needs an empty think block to answer without a long reasoning preamble. */
+function chatML(system,user,pre){
+  return '<|im_start|>system\n'+system+'<|im_end|>\n<|im_start|>user\n'+user+'<|im_end|>\n<|im_start|>assistant\n'+(pre||'');
 }
