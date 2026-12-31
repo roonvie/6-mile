@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Location is used only to record an activity you start, and stays on the phone. No internet permission. -->
+    <!-- Internet: street map tiles and the optional coach model. Location: only to record an activity you start. -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -12,12 +12,7 @@
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
     <queries>
-        <package android:name="dev.brahmkshatriya.echo" />
         <package android:name="com.strava" />
-        <intent>
-            <action android:name="android.intent.action.MAIN" />
-            <category android:name="android.intent.category.APP_MUSIC" />
-        </intent>
     </queries>
 
     <application

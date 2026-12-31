@@ -23,15 +23,17 @@
 
 ## The app
 
-Four tabs, with Story at the bottom left:
+Three tabs:
 
-- **Story** is the recap: yearly and monthly story slides, exported as video.
-- **Home** shows this week, last week, gear alerts and a feed of your activities. Tap one for its page: stats, route, elevation, splits per kilometer or mile and best efforts.
-- **Record** tracks a run, walk, ride or hike with GPS, even with the screen off. It also has play, pause and skip buttons for Echo Music or any other music app, and can import a GPX file.
-- **Coach** builds a training plan from your own runs. Pick a goal (run faster, run longer, raise VO2 max), how many days you can train and how long the plan should be. Paces come from your recent runs with the Daniels VDOT formulas. Weekly distance rises gently, every fourth week is lighter, and the plan re-checks itself each week against what you actually ran. **Eat** gives calorie, protein, carb and fat targets for each day type, plus fuelling around each run. **Ask** is a small language model you choose and download once: SmolLM2 360M (271 MB, budget phones), Qwen3 0.6B (484 MB, mid-range, 6 GB RAM or more) or Qwen3 1.7B (1.3 GB, high-end, 8 GB RAM or more). The app suggests one from your phone's RAM. It answers questions from about 330 short notes on training and nutrition. The plan and eating targets come from code, not from the model, and work without it.
-- **You** holds personal records, weekly, monthly and yearly goals, gear mileage with replace-soon warnings, a calendar of the last 26 weeks, weekly totals and settings.
+- **Home** shows this week (distance, time, activities, climb), swipes across to your weekly streak, and lists this week's activities. **+** records, imports a GPX file or loads an export. The bell holds gear warnings and weekly goal progress.
+- **Record** tracks a run, walk, ride or hike with GPS, even with the screen off. It also has play, pause and skip buttons for your music app, and can import a GPX file.
+- **You** holds everything else:
+  - **Story** is the recap: yearly and monthly story slides, exported as video.
+  - **Coach** builds a training plan from your own runs. Pick a goal (run faster, run longer, raise VO2 max), how many days you can train and how long the plan should be. Paces come from your recent runs with the Daniels VDOT formulas. Weekly distance rises gently, every fourth week is lighter, and the plan re-checks itself each week against what you actually ran. **Eat** gives calorie, protein, carb and fat targets for each day type, plus fuelling around each run. **Ask** is a small language model you download once (SmolLM2 360M, 271 MB). It answers from about 330 short notes on training and nutrition, and stays in memory until a minute passes without a question. The plan and eating targets come from code, not from the model, and work without it.
+  - **Records, Goals, Gear and Log**: personal records, weekly, monthly and yearly goals, gear mileage with replace-soon warnings, a calendar of the last 26 weeks and every activity.
+  - **Settings** (top right): load, change or unload the Strava export, download or delete the coach model, import a GPX file, units and the street map.
 
-Recorded activities join your Strava export in the recap. Routes are drawn on an OpenStreetMap street map, live while recording and on each saved activity. The map needs mobile data or Wi-Fi and falls back to a plain line when offline. You can switch it off under You, Data. Map data © OpenStreetMap contributors.
+Recorded activities join your Strava export in the recap. Routes are drawn on an OpenStreetMap street map, live while recording and on each saved activity. The map needs mobile data or Wi-Fi and falls back to a plain line when offline. You can switch it off under You, Settings. Map data © OpenStreetMap contributors.
 **Send to Strava** saves a GPX file and hands it to the Strava app. It does not use the Strava API, which needs a subscription.
 
 ## What it makes
@@ -104,8 +106,7 @@ Every slide is a five second clip at 30 frames per second. Numbers count up, tra
 - **Post** on any slide card renders that slide as a 30 fps MP4 and opens Instagram straight away, no need to open the slide first
 - **Save video** writes an MP4 to Movies/SixMile
 - **Share to Instagram** saves it and opens Instagram (or the share sheet if Instagram is not installed)
-- **Save the full story video** on the main screen joins every slide into one reel of about 70 seconds at the full 1080 by 1920
-- The reel opens with a short **hook** slide: one huge number that counts up from the first frame.
+- **Save the full story video** under You, Story joins every slide into one reel of about 70 seconds at the full 1080 by 1920
 - **In video / Left out** on each slide card chooses which slides go into the reel. The page shows the slide count and running time, and remembers the choice.
 - While the reel is made, the button fills as a progress bar, the line below shows the time left, and the screen stays on.
 

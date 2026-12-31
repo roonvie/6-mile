@@ -1,82 +1,113 @@
 package app.sixmile;
 
 import android.app.ActivityManager;
+import android.app.DownloadManager;
 import android.content.Context;
+import android.content.SharedPreferences;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
 
-import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileReader;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.FileReader;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.io.RandomAccessFile;
-import java.net.HttpURLConnection;
-import java.net.URL;
 
-/** Downloads the coach model once, keeps it loaded while in use, and streams generated text to the page. */
+/**
+ * The on-device coach model. Android's DownloadManager fetches it, so the download carries on with the
+ * screen off or another app in front. The model is kept in memory while questions keep coming and is
+ * freed after a minute without one.
+ *
+ * There is one instance per process, so an activity that is closed and reopened finds the same download
+ * and the same loaded model.
+ */
 final class Coach {
     interface Host {
         void js(String code);
-
-        void keepAwake(boolean on);
     }
 
-    /** The three models the person can choose from. Files come from Hugging Face and are fetched on request. */
-    static final class Model {
-        final String id, url, file;
-        final long minBytes, approxBytes;
-
-        Model(String id, String url, String file, long minBytes, long approxBytes) {
-            this.id = id;
-            this.url = url;
-            this.file = file;
-            this.minBytes = minBytes;
-            this.approxBytes = approxBytes;
-        }
-    }
-
-    static final Model[] MODELS = {
-            new Model("low", "https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_K_M.gguf",
-                    "model.gguf", 200_000_000L, 271_000_000L),
-            new Model("mid", "https://huggingface.co/bartowski/Qwen_Qwen3-0.6B-GGUF/resolve/main/Qwen_Qwen3-0.6B-Q4_K_M.gguf",
-                    "model-mid.gguf", 400_000_000L, 484_000_000L),
-            new Model("high", "https://huggingface.co/bartowski/Qwen_Qwen3-1.7B-GGUF/resolve/main/Qwen_Qwen3-1.7B-Q4_K_M.gguf",
-                    "model-high.gguf", 1_100_000_000L, 1_280_000_000L)
-    };
+    private static final String ID = "low";
+    private static final String URL =
+            "https://huggingface.co/bartowski/SmolLM2-360M-Instruct-GGUF/resolve/main/SmolLM2-360M-Instruct-Q4_K_M.gguf";
+    private static final String FILE = "model.gguf";
+    /** Name in the download folder, before the file is checked and moved into private storage. */
+    private static final String INCOMING = "model.gguf.part";
+    private static final long MIN_BYTES = 200_000_000L;
+    private static final long APPROX_BYTES = 271_000_000L;
+    private static final long IDLE_MS = 60_000L;
     private static final int N_CTX = 2048;
+    private static final String PREF_DOWNLOAD = "download";
 
-    private static Model find(String id) {
-        for (Model m : MODELS) if (m.id.equals(id)) return m;
-        return null;
+    private static Coach instance;
+
+    static synchronized Coach get(Context ctx) {
+        if (instance == null) instance = new Coach(ctx.getApplicationContext());
+        return instance;
     }
 
     private final Context ctx;
     private final File dir;
-    private final Host host;
+    private final SharedPreferences prefs;
+    private final DownloadManager downloads;
+    private final Handler main = new Handler(Looper.getMainLooper());
+    private final Runnable unloadWhenIdle = this::releaseIfIdle;
     private final Object lock = new Object();
-    private volatile boolean cancelDownload;
+    private volatile Host host;
     private volatile boolean stopGen;
-    private volatile String downloading = "";
     private volatile boolean generating;
+    private boolean watching;
     private long handle;
-    private String loadedId = "";
 
-    Coach(Context ctx, Host host) {
+    private Coach(Context ctx) {
         this.ctx = ctx;
         this.dir = new File(ctx.getFilesDir(), "coach");
-        this.host = host;
+        this.prefs = ctx.getSharedPreferences("coach", Context.MODE_PRIVATE);
+        this.downloads = (DownloadManager) ctx.getSystemService(Context.DOWNLOAD_SERVICE);
         dir.mkdirs();
+        // Files left by earlier versions: the two larger models and unfinished downloads.
+        for (String old : new String[]{"model-mid.gguf", "model-mid.gguf.part", "model-high.gguf",
+                "model-high.gguf.part", "model.gguf.part", "model.gguf.tmp"}) {
+            new File(dir, old).delete();
+        }
     }
 
-    private File file(Model m) {
-        return new File(dir, m.file);
+    void setHost(Host h) {
+        host = h;
+        watch();
     }
 
-    private File part(Model m) {
-        return new File(dir, m.file + ".part");
+    void clearHost(Host h) {
+        if (host == h) host = null;
+    }
+
+    private void js(String code) {
+        Host h = host;
+        if (h != null) h.js(code);
+    }
+
+    private File file() {
+        return new File(dir, FILE);
+    }
+
+    private boolean installed() {
+        return file().exists() && file().length() >= MIN_BYTES;
+    }
+
+    private File incoming() {
+        File ext = ctx.getExternalFilesDir("coach");
+        return ext == null ? null : new File(ext, INCOMING);
+    }
+
+    private long downloadId() {
+        return prefs.getLong(PREF_DOWNLOAD, -1);
     }
 
     private long totalRamMb() {
@@ -108,133 +139,184 @@ final class Coach {
 
     String state() {
         try {
+            boolean busy = downloadId() >= 0;
+            if (busy) watch();
             JSONObject o = new JSONObject();
             o.put("cpu", cpuOk());
             o.put("ramMb", totalRamMb());
-            o.put("cores", Runtime.getRuntime().availableProcessors());
-            o.put("downloading", downloading);
+            o.put("downloading", busy ? ID : "");
             o.put("generating", generating);
-            o.put("loaded", handle != 0 ? loadedId : "");
-            JSONObject ms = new JSONObject();
-            for (Model m : MODELS) {
-                JSONObject j = new JSONObject();
-                File f = file(m), p = part(m);
-                j.put("installed", f.exists() && f.length() >= m.minBytes);
-                j.put("part", p.exists() ? p.length() : 0);
-                ms.put(m.id, j);
-            }
-            o.put("models", ms);
+            o.put("loaded", handle != 0);
+            JSONObject model = new JSONObject();
+            model.put("installed", installed());
+            o.put("models", new JSONObject().put(ID, model));
             return o.toString();
         } catch (Throwable t) {
             return "{\"cpu\":false,\"models\":{}}";
         }
     }
 
-    void download(String id) {
-        final Model m = find(id);
-        if (m == null || !downloading.isEmpty()) return;
-        downloading = m.id;
-        cancelDownload = false;
-        host.keepAwake(true);
-        new Thread(() -> {
-            String err = "";
-            boolean ok = false;
-            try {
-                File p = part(m);
-                long have = p.exists() ? p.length() : 0;
-                HttpURLConnection c = (HttpURLConnection) new URL(m.url).openConnection();
-                c.setConnectTimeout(20000);
-                c.setReadTimeout(30000);
-                c.setRequestProperty("User-Agent", "SixMile/1.24");
-                if (have > 0) c.setRequestProperty("Range", "bytes=" + have + "-");
-                int code = c.getResponseCode();
-                if (code == 416) {
-                    have = p.length();
-                } else if (code != 200 && code != 206) {
-                    throw new Exception("Server answered " + code);
-                }
-                if (code == 200) have = 0; // server ignored the range, start over
-                long total = code == 416 ? have : have + c.getContentLengthLong();
-                if (code != 416) {
-                    if (dir.getUsableSpace() < (total - have) + 150_000_000L)
-                        throw new Exception("Not enough free space. This model needs about " + (total / 1_000_000L) + " MB.");
-                    try (InputStream in = c.getInputStream();
-                         RandomAccessFile out = new RandomAccessFile(p, "rw")) {
-                        out.setLength(have);
-                        out.seek(have);
-                        byte[] buf = new byte[64 * 1024];
-                        long done = have, lastTick = 0;
-                        int n;
-                        while ((n = in.read(buf)) > 0) {
-                            if (cancelDownload) throw new Exception("cancelled");
-                            out.write(buf, 0, n);
-                            done += n;
-                            long now = System.currentTimeMillis();
-                            if (now - lastTick > 400) {
-                                lastTick = now;
-                                host.js("window.onCoachProgress&&window.onCoachProgress(" + done + "," + total + ")");
-                            }
-                        }
-                    }
-                }
-                if (p.length() < m.minBytes) throw new Exception("The download stopped early. Try again.");
-                // Check the GGUF header before accepting the file.
-                try (RandomAccessFile f = new RandomAccessFile(p, "r")) {
-                    byte[] magic = new byte[4];
-                    f.readFully(magic);
-                    if (magic[0] != 'G' || magic[1] != 'G' || magic[2] != 'U' || magic[3] != 'F') {
-                        p.delete();
-                        throw new Exception("The downloaded file is not a model.");
-                    }
-                }
-                File dst = file(m);
-                if (dst.exists()) dst.delete();
-                if (!p.renameTo(dst)) throw new Exception("Could not save the model.");
-                ok = true;
-            } catch (Throwable t) {
-                err = "cancelled".equals(t.getMessage()) ? "Download paused." : (t.getMessage() == null ? "Download failed." : t.getMessage());
+    /* ---------- download ---------- */
+
+    void download() {
+        try {
+            synchronized (this) {
+                if (downloadId() >= 0 || installed()) return;
+                File in = incoming();
+                if (in == null) throw new Exception("Storage is not available right now.");
+                in.delete();
+                // The file is downloaded, then copied into private storage, so it needs room twice for a moment.
+                if (dir.getUsableSpace() < 2 * APPROX_BYTES + 100_000_000L)
+                    throw new Exception("Not enough free space. Free about 650 MB and try again.");
+                DownloadManager.Request r = new DownloadManager.Request(Uri.parse(URL));
+                r.setTitle("6 Mile coach model");
+                r.setDescription("SmolLM2 360M, 271 MB");
+                r.addRequestHeader("User-Agent", "SixMile/1.25");
+                r.setDestinationInExternalFilesDir(ctx, "coach", INCOMING);
+                r.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
+                r.setAllowedOverMetered(true);
+                r.setAllowedOverRoaming(false);
+                prefs.edit().putLong(PREF_DOWNLOAD, downloads.enqueue(r)).commit();
             }
-            downloading = "";
-            host.keepAwake(false);
-            host.js("window.onCoachDownload&&window.onCoachDownload(" + ok + "," + JSONObject.quote(err) + "," + JSONObject.quote(m.id) + ")");
-        }, "coach-download").start();
+            watch();
+        } catch (Throwable t) {
+            report(false, t.getMessage() == null ? "The download could not start." : t.getMessage());
+        }
     }
 
     void cancelDownload() {
-        cancelDownload = true;
+        long id = downloadId();
+        if (id < 0) return;
+        end(id, false, "Download cancelled.");
+        downloads.remove(id);
     }
 
-    void delete(String id) {
-        final Model m = find(id);
-        if (m == null) return;
+    private void report(boolean ok, String err) {
+        js("window.onCoachDownload&&window.onCoachDownload(" + ok + "," + JSONObject.quote(err) + ")");
+    }
+
+    /** Closes a download once. Returns quietly if something else already closed it. */
+    private void end(long id, boolean ok, String err) {
+        synchronized (this) {
+            if (downloadId() != id) return;
+            prefs.edit().remove(PREF_DOWNLOAD).commit();
+        }
+        report(ok, err);
+    }
+
+    /** Follows the running download so the page can show progress, and installs the file when it arrives. */
+    private synchronized void watch() {
+        if (watching || downloadId() < 0) return;
+        watching = true;
+        new Thread(() -> {
+            while (true) {
+                final long id;
+                synchronized (this) {
+                    id = downloadId();
+                    if (id < 0) {
+                        watching = false;
+                        return;
+                    }
+                }
+                try {
+                    poll(id);
+                    Thread.sleep(600);
+                } catch (Throwable t) {
+                    end(id, false, "The download failed. Try again.");
+                }
+            }
+        }, "coach-download").start();
+    }
+
+    private void poll(long id) {
+        try (Cursor c = downloads.query(new DownloadManager.Query().setFilterById(id))) {
+            if (c == null || !c.moveToFirst()) {
+                end(id, false, "Download cancelled.");
+                return;
+            }
+            int status = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_STATUS));
+            int reason = c.getInt(c.getColumnIndexOrThrow(DownloadManager.COLUMN_REASON));
+            long done = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR));
+            long total = c.getLong(c.getColumnIndexOrThrow(DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
+            if (status == DownloadManager.STATUS_SUCCESSFUL) {
+                install(id);
+                return;
+            }
+            if (status == DownloadManager.STATUS_FAILED) {
+                end(id, false, reason == DownloadManager.ERROR_INSUFFICIENT_SPACE
+                        ? "Not enough free space for the model."
+                        : "The download failed (code " + reason + "). Try again.");
+                downloads.remove(id);
+                return;
+            }
+            String wait = "";
+            if (status == DownloadManager.STATUS_PAUSED) {
+                if (reason == DownloadManager.PAUSED_WAITING_FOR_NETWORK) wait = "a network connection";
+                else if (reason == DownloadManager.PAUSED_QUEUED_FOR_WIFI) wait = "Wi-Fi";
+                else wait = "the server";
+            }
+            js("window.onCoachProgress&&window.onCoachProgress(" + Math.max(0, done) + ","
+                    + (total > 0 ? total : APPROX_BYTES) + "," + JSONObject.quote(wait) + ")");
+        }
+    }
+
+    private void install(long id) {
+        String err = "";
+        File tmp = new File(dir, "model.gguf.tmp");
+        try {
+            File in = incoming();
+            if (in == null || in.length() < MIN_BYTES) throw new Exception("The download stopped early. Try again.");
+            try (RandomAccessFile f = new RandomAccessFile(in, "r")) {
+                byte[] magic = new byte[4];
+                f.readFully(magic);
+                if (magic[0] != 'G' || magic[1] != 'G' || magic[2] != 'U' || magic[3] != 'F')
+                    throw new Exception("The downloaded file is not a model.");
+            }
+            try (InputStream from = new FileInputStream(in); OutputStream to = new FileOutputStream(tmp)) {
+                byte[] buf = new byte[1 << 20];
+                int n;
+                while ((n = from.read(buf)) > 0) to.write(buf, 0, n);
+            }
+            if (downloadId() != id) {   // cancelled while copying
+                tmp.delete();
+                return;
+            }
+            if (!tmp.renameTo(file())) throw new Exception("Could not save the model.");
+        } catch (Throwable t) {
+            tmp.delete();
+            err = t.getMessage() == null ? "Could not save the model." : t.getMessage();
+        }
+        end(id, err.isEmpty(), err);
+        downloads.remove(id);   // also deletes the copy in the download folder
+    }
+
+    /* ---------- memory ---------- */
+
+    void delete() {
         stopGen = true;
         new Thread(() -> {
             synchronized (lock) {
-                if (handle != 0 && m.id.equals(loadedId)) {
-                    CoachLib.free(handle);
-                    handle = 0;
-                    loadedId = "";
-                }
+                free();
+                file().delete();
             }
-            file(m).delete();
-            part(m).delete();
-            host.js("window.onCoachDeleted&&window.onCoachDeleted(" + JSONObject.quote(m.id) + ")");
+            js("window.onCoachDeleted&&window.onCoachDeleted()");
         }, "coach-delete").start();
     }
 
-    /** Frees the model when memory is tight, unless it is in use right now. */
-    void releaseIfIdle() {
-        if (!generating) new Thread(this::release, "coach-release").start();
+    private void free() {
+        if (handle != 0) {
+            CoachLib.free(handle);
+            handle = 0;
+        }
     }
 
-    void release() {
-        synchronized (lock) {
-            if (handle != 0) {
-                CoachLib.free(handle);
-                handle = 0;
-                loadedId = "";
+    /** Frees the model unless it is answering right now. */
+    void releaseIfIdle() {
+        new Thread(() -> {
+            synchronized (lock) {
+                if (!generating) free();
             }
-        }
+        }, "coach-release").start();
     }
 
     void stop() {
@@ -242,32 +324,26 @@ final class Coach {
     }
 
     /** Runs one chat-formatted prompt and streams text to window.onCoachToken. Ends with window.onCoachDone. */
-    void ask(final String id, final String prompt, final int maxTokens, final float temp) {
-        final Model m = find(id);
-        if (m == null) {
-            host.js("window.onCoachDone&&window.onCoachDone(-3)");
+    void ask(final String prompt, final int maxTokens, final float temp) {
+        if (!installed()) {
+            js("window.onCoachDone&&window.onCoachDone(-3)");
             return;
         }
         if (generating) {
-            host.js("window.onCoachDone&&window.onCoachDone(-9)");
+            js("window.onCoachDone&&window.onCoachDone(-9)");
             return;
         }
         generating = true;
         stopGen = false;
+        main.removeCallbacks(unloadWhenIdle);
         new Thread(() -> {
             int rc;
             try {
                 synchronized (lock) {
-                    if (handle != 0 && !m.id.equals(loadedId)) {
-                        CoachLib.free(handle);
-                        handle = 0;
-                        loadedId = "";
-                    }
                     if (handle == 0) {
-                        host.js("window.onCoachLoading&&window.onCoachLoading()");
+                        js("window.onCoachLoading&&window.onCoachLoading()");
                         int th = Math.max(2, Math.min(4, Runtime.getRuntime().availableProcessors() / 2));
-                        handle = CoachLib.load(file(m).getAbsolutePath(), N_CTX, th);
-                        if (handle != 0) loadedId = m.id;
+                        handle = CoachLib.load(file().getAbsolutePath(), N_CTX, th);
                     }
                     if (handle == 0) {
                         rc = -3;
@@ -290,13 +366,15 @@ final class Coach {
                 rc = -1;
             }
             generating = false;
-            host.js("window.onCoachDone&&window.onCoachDone(" + rc + ")");
+            main.removeCallbacks(unloadWhenIdle);
+            main.postDelayed(unloadWhenIdle, IDLE_MS);
+            js("window.onCoachDone&&window.onCoachDone(" + rc + ")");
         }, "coach-gen").start();
     }
 
     private void flush(StringBuilder pend) {
         if (pend.length() == 0) return;
-        host.js("window.onCoachToken&&window.onCoachToken(" + JSONObject.quote(pend.toString()) + ")");
+        js("window.onCoachToken&&window.onCoachToken(" + JSONObject.quote(pend.toString()) + ")");
         pend.setLength(0);
     }
 }
