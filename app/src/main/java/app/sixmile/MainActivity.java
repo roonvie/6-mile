@@ -36,6 +36,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebResourceRequest;
+import android.widget.FrameLayout;
 
 import org.json.JSONObject;
 
@@ -59,19 +60,23 @@ public class MainActivity extends Activity {
     private static final int PICK_EXPORT = 1;
     private static final int PICK_GPX = 3;
     private static final int REQ_PERM = 2;
-    private static final String ECHO_PKG = "dev.brahmkshatriya.echo";
     private WebView web;
     private Coach coach;
+    private Coach.Host coachHost;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
-        setContentView(web);
+        // A WebView draws over its own padding, so the insets go on a frame around it.
+        FrameLayout root = new FrameLayout(this);
+        root.addView(web, new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        setContentView(root);
 
         // Android 15+ draws apps edge to edge. Keep the page clear of the system bars and the keyboard;
         // the window background (same colour as the page) shows behind them.
-        web.setOnApplyWindowInsetsListener((v, insets) -> {
+        root.setOnApplyWindowInsetsListener((v, insets) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 android.graphics.Insets b = insets.getInsets(
                     WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -95,7 +100,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(false);
         // OpenStreetMap asks apps to identify themselves when loading map tiles.
-        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.24 (+https://github.com/roonvie/6-mile)");
+        s.setUserAgentString(s.getUserAgentString() + " SixMile/1.25 (+https://github.com/roonvie/6-mile)");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -105,6 +110,8 @@ public class MainActivity extends Activity {
             }
         });
         web.addJavascriptInterface(new Bridge(), "Android");
+        // Picks up a model download that was running when the app was last closed.
+        coachObj();
 
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);
@@ -157,27 +164,34 @@ public class MainActivity extends Activity {
         new Thread(() -> readExport(uri)).start();
     }
 
-    private Coach coachObj() {
+    private synchronized Coach coachObj() {
         if (coach == null) {
-            coach = new Coach(MainActivity.this, new Coach.Host() {
-                @Override
-                public void js(String code) {
-                    MainActivity.this.js(code);
-                }
-
-                @Override
-                public void keepAwake(boolean on) {
-                    runOnUiThread(() -> MainActivity.this.keepAwake(on));
-                }
-            });
+            coach = Coach.get(this);
+            coachHost = MainActivity.this::js;
+            coach.setHost(coachHost);
         }
         return coach;
     }
 
     @Override
+    protected void onDestroy() {
+        if (coach != null) coach.clearHost(coachHost);
+        super.onDestroy();
+    }
+
+    // The model stays through app switches and is unloaded by its own one-minute timer.
+    // It is dropped sooner only when the phone is short of memory.
+    @Override
+    @SuppressWarnings("deprecation")
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
-        if (level >= TRIM_MEMORY_RUNNING_LOW && coach != null) coach.releaseIfIdle();
+        if (coach != null && (level == TRIM_MEMORY_RUNNING_CRITICAL || level >= TRIM_MEMORY_MODERATE)) coach.releaseIfIdle();
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        if (coach != null) coach.releaseIfIdle();
     }
 
     private void js(final String code) {
@@ -903,7 +917,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void coachDownload(String id) {
-            coachObj().download(id);
+            coachObj().download();
         }
 
         @JavascriptInterface
@@ -913,41 +927,17 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void coachDelete(String id) {
-            coachObj().delete(id);
+            coachObj().delete();
         }
 
         @JavascriptInterface
         public void coachAsk(String id, String prompt, int maxTokens, float temp) {
-            coachObj().ask(id, prompt, maxTokens, temp);
+            coachObj().ask(prompt, maxTokens, temp);
         }
 
         @JavascriptInterface
         public void coachStop() {
             coachObj().stop();
-        }
-
-        @JavascriptInterface
-        public boolean musicOpenEcho() {
-            try {
-                final Intent li;
-                Intent echo = getPackageManager().getLaunchIntentForPackage(ECHO_PKG);
-                if (echo != null) {
-                    li = echo;
-                } else {
-                    Intent music = new Intent(Intent.ACTION_MAIN);
-                    music.addCategory(Intent.CATEGORY_APP_MUSIC);
-                    if (getPackageManager().resolveActivity(music, 0) == null) return false;
-                    li = music;
-                }
-                runOnUiThread(() -> {
-                    try {
-                        startActivity(li);
-                    } catch (Throwable ignored) { }
-                });
-                return true;
-            } catch (Throwable t) {
-                return false;
-            }
         }
     }
 }

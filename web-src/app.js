@@ -1,4 +1,4 @@
-/* ===== App shell: tabs (Story, Home, Record, You), activity pages, GPS recording, records, goals, gear, log ===== */
+/* ===== App shell: tabs (Home, Record, You; Story, Coach and Settings live in You), activity pages, GPS recording, records, goals, gear, log ===== */
 var appReady=false,toastT=0;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY={goals:'sm-goals',gear:'sm-gear',rtype:'sm-rtype'};
@@ -41,40 +41,34 @@ function recToAct(r){const a=mkAct(new Date(r.start),r.type,r.name||'',r.dist,r.
 function syncRec(){setRecorded(R.list.map(recToAct))}
 
 /* ---------- tabs ---------- */
-let TAB='home',youSub='records',feedN=25,DET=null;
+let TAB='home',youSub='story',feedN=25,DET=null,youBack='story';
+const TABS=['home','rec','you'];
+const onCoach=()=>TAB==='you'&&youSub==='coach';
 function stagger(els){
   if(reduced)return;
   els.slice(0,9).forEach((el,i)=>{el.style.animation='rise .45s var(--out) '+(i*45)+'ms backwards';el.addEventListener('animationend',()=>{el.style.animation=''},{once:true})});
 }
 function animateIn(k){
-  if(k==='home'){const b=$('homeBody'),f=$('feed');stagger([...b.children].filter(c=>c.id!=='feed').concat(f?[...f.children]:[]))}
-  else if(k==='you')stagger([...$('youBody').children]);
-  else if(k==='coach')stagger([...$('coachBody').children]);
+  if(k==='home')stagger([...$('homeBody').children]);
+  else if(k==='you')stagger([...(youSub==='coach'?$('coachBody'):youSub==='story'?$('secStory'):$('youBody')).children]);
 }
 function showTab(k){
   if(DET)closeDetail();
+  closePop();
   TAB=k;
-  document.querySelector('.tabbar .in').style.setProperty('--ti',['story','home','rec','coach','you'].indexOf(k));
-  ['story','home','rec','coach','you'].forEach(t=>{$('tab-'+t).hidden=t!==k;const b=$('tb-'+t);if(t===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  document.querySelector('.tabbar .in').style.setProperty('--ti',TABS.indexOf(k));
+  TABS.forEach(t=>{$('tab-'+t).hidden=t!==k;const b=$('tb-'+t);if(t===k)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   window.scrollTo(0,0);
-  placeSource();
   if(k==='home')renderHome();
   if(k==='rec')enterRec();
   if(k==='you')renderYou();
-  if(k==='coach'){CS.editing=false;renderCoach()}
-  if(k==='story')updateCount();
   if(k!=='rec')leaveRec();
   animateIn(k);
 }
-function placeSource(){
-  const src=$('source');if(!src)return;
-  const to=(TAB==='you'&&youSub==='data')?$('slotYou'):S.sample?$('slotStory'):$('slotYou');
-  if(src.parentNode!==to)to.appendChild(src);
-}
+function showYou(sub){youSub=sub;if(sub==='coach')CS.editing=false;if(TAB!=='you')showTab('you');else{renderYou();animateIn('you')}window.scrollTo(0,0)}
 function refreshTabs(){
   if(!appReady)return;
-  placeSource();
-  if(TAB==='home')renderHome();else if(TAB==='you')renderYou();else if(TAB==='coach')renderCoach();else if(TAB==='rec'&&REC.s==='idle')renderRecIdle();
+  if(TAB==='home')renderHome();else if(TAB==='you')renderYou();else if(TAB==='rec'&&REC.s==='idle')renderRecIdle();
 }
 document.querySelectorAll('.tabbtn').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.tab===TAB){if(DET)closeDetail();window.scrollTo({top:0,behavior:'smooth'});return}showTab(b.dataset.tab)}));
 function loadExport(){if(AND&&AND.pickExport){showMsg('Choose your export…');AND.pickExport()}else $('file').click()}
@@ -99,12 +93,14 @@ function projectPts(pts,w,h,pad){
   return out;
 }
 function actCard(a){
-  const r=a.rid?R.list.find(x=>x.id===a.rid):null,pc=pace(a);
+  const r=a.rid?R.list.find(x=>x.id===a.rid):null,pc=pace(a),name=a.name||defName(a);
   const stats=[];
   if(a.dist>0)stats.push('<span>'+fd(a.dist)+' '+uu()+'</span>');
   stats.push('<span>'+durTxt(a.time)+'</span>');
   if(a.dist>0)stats.push('<span>'+pc.v+' '+pc.u+'</span>');
-  return '<button class="act" type="button" data-open="'+esc(a.key)+'"><span class="ico">'+icon(a.type)+'</span><span class="mid"><span class="nm">'+esc(a.name||defName(a))+'</span><span class="dt">'+esc(dateLine(a))+'</span></span><span class="st" style="grid-column:1/-1">'+stats.join('')+'</span>'+(r?thumbSvg(r.pts):'')+'</button>';
+  return '<article class="fi"><button class="ahit" type="button" data-open="'+esc(a.key)+'"><span class="ahead"><span class="ico">'+icon(a.type)+'</span><span><b>'+esc(name)+'</b><small>'+esc(dateLine(a))+'</small></span></span><span class="astats">'+stats.join('')+'</span>'+(r?thumbSvg(r.pts):'')+'</button>'
+    /* what the three dots open is still to be decided */
+    +'<button class="dots3" type="button" aria-label="More for '+esc(name)+'">&bull;&bull;&bull;</button></article>';
 }
 function goalBar(done,goal,label){
   if(!(goal>0))return '';
@@ -122,36 +118,67 @@ function gearAlerts(A){
   Object.keys(tot).forEach(n=>{const g=GEAR[n];if(!g||!(g.limit>0)||!used.has(n))return;const p=tot[n]/g.limit;if(p>=.9)out.push({n,p,left:g.limit-tot[n]})});
   return out;
 }
+/* weeks in a row with at least one activity; a week that has just started does not break the run */
+function weekStreak(A,ws){
+  const W=new Set(A.map(a=>weekStartDn(a.dn)));
+  let n=0;for(let s=W.has(ws)?ws:ws-7;W.has(s);s-=7)n++;
+  return n;
+}
+let homePane=0;
 function renderHome(){
-  $('homeDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'});
   const A=uacts(),b=$('homeBody');
+  $('hPip').hidden=!gearAlerts(A).length;
   if(!A.length){
     b.innerHTML='<section class="card empty-card"><h3>Nothing here yet</h3><p class="note">Record an activity with GPS, or load the export you downloaded from Strava to see your activities, records and recap.</p><button class="btn big" type="button" data-go="rec"><span class="l1">Record an activity</span></button><button class="btn big ghost" type="button" data-go="load"><span class="l1">Load my Strava export</span></button></section>';
     return;
   }
-  const t=todayDn(),ws=weekStartDn(t),W0=inWeek(A,ws),W1=inWeek(A,ws-7),W2=inWeek(A,ws-14);
+  const t=todayDn(),ws=weekStartDn(t),W0=inWeek(A,ws).filter(a=>a.dn<=t),streak=weekStreak(A,ws);
   const bars=[0,0,0,0,0,0,0];W0.forEach(a=>{bars[a.dn-ws]+=a.dist>0?a.dist:a.time*1.2});
-  const mx=Math.max(1,...bars),dl=['M','T','W','T','F','S','S'];
-  const todayIx=t-ws;
-  let h='<section class="card flat"><h3>This week</h3><div><span class="big-n">'+fd(sumD(W0),1)+'</span><span class="unit">'+uu()+'</span></div>'
-    +'<div class="kv"><div><b>'+durTxt(sumT(W0))+'</b><span>Time</span></div><div><b>'+W0.length+'</b><span>'+(W0.length===1?'Activity':'Activities')+'</span></div><div><b>'+elevTxt(sumE(W0))+'</b><span>Climb</span></div></div>'
-    +'<div class="wkbars">'+bars.map((v,i)=>'<div'+(i===todayIx?' class="td"':'')+'><i class="'+(v>0?'':'z')+'" style="height:'+Math.max(6,v/mx*100)+'%"></i><span>'+dl[i]+'</span></div>').join('')+'</div>'
-    +goalBar(sumD(W0),GOALS.w,'Weekly goal')
-    +'</section>';
-  if(W1.length||W2.length){
-    const d1=sumD(W1),d2=sumD(W2),ch=d2>0?Math.round((d1-d2)/d2*100):null;
-    h+='<section class="card flat"><h3>Last week</h3><p><b>'+fd(d1,1)+' '+uu()+'</b> in '+W1.length+' '+(W1.length===1?'activity':'activities')+', '+durTxt(sumT(W1))+'.'+(ch==null?'':' That is '+(ch===0?'the same as':Math.abs(ch)+'% '+(ch>0?'more than':'less than'))+' the week before.')+'</p></section>';
-  }
-  gearAlerts(A).forEach(g=>{h+='<div class="banner">'+esc(g.n)+(g.left<=0?' is past its '+fd(GEAR[g.n].limit,0)+' '+uu()+' limit. Time for a replacement.':' is at '+Math.round(g.p*100)+'% of its limit. About '+fd(g.left,0)+' '+uu()+' left.')+'</div>'});
-  h+='<div class="feedh"><h2>Activities</h2><span class="note">'+num(A.length)+' in total</span></div><div class="stack" id="feed">'+A.slice(0,feedN).map(actCard).join('')+'</div>';
-  if(A.length>feedN)h+='<button class="btn ghost big" type="button" data-more="1"><span class="l1">Show more</span></button>';
+  const mx=Math.max(1,...bars),dl=['M','T','W','T','F','S','S'],todayIx=t-ws;
+  let h='<section class="homeweek"><div class="swipe" id="swipe">'
+    +'<div class="pane" aria-label="This week"><h3>This week</h3><div><span class="big-n">'+fd(sumD(W0),1)+'</span><span class="unit">'+uu()+'</span></div>'
+    +'<div class="kv"><div><b>'+durTxt(sumT(W0))+'</b><span>Time</span></div><div><b>'+W0.length+'</b><span>'+(W0.length===1?'Activity':'Activities')+'</span></div><div><b>'+elevTxt(sumE(W0))+'</b><span>Climb</span></div></div></div>'
+    +'<div class="pane" aria-label="Weekly streak"><h3>Weekly streak<small>'+streak+' '+(streak===1?'week':'weeks')+'</small></h3>'
+    +'<div class="wkbars">'+bars.map((v,i)=>'<div'+(i===todayIx?' class="td"':'')+'><i class="'+(v>0?'':'z')+'" style="height:'+(v>0?Math.max(14,v/mx*100):0)+'%"></i><span>'+dl[i]+'</span></div>').join('')+'</div></div>'
+    +'</div><div class="dots" aria-hidden="true"><i></i><i></i></div></section>';
+  h+='<div class="feedh"><h2>Activities</h2><span class="note">'+W0.length+' this week</span></div>';
+  h+=W0.length?'<div id="feed">'+W0.map(actCard).join('')+'</div>':'<p class="note">Nothing yet this week. Older activities are in You, under Log.</p>';
   b.innerHTML=h;
+  const sw=$('swipe');
+  const mark=()=>{homePane=sw.clientWidth?Math.round(sw.scrollLeft/sw.clientWidth):0;[...sw.nextElementSibling.children].forEach((d,i)=>d.classList.toggle('on',i===homePane))};
+  sw.scrollLeft=homePane*sw.clientWidth;mark();
+  sw.addEventListener('scroll',mark,{passive:true});
 }
 $('homeBody').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
-  const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='load')loadExport();else showTab(g.dataset.go);return}
-  if(e.target.closest('[data-more]')){feedN+=25;renderHome()}
+  const g=e.target.closest('[data-go]');if(g){if(g.dataset.go==='load')loadExport();else showTab(g.dataset.go)}
 });
+
+/* ---------- the + and bell buttons on Home ---------- */
+function closePop(){
+  const p=$('hPop');if(!p)return;p.hidden=true;p.dataset.k='';
+  $('hAdd').setAttribute('aria-expanded','false');$('hBell').setAttribute('aria-expanded','false');
+}
+function alertsHtml(){
+  const A=uacts(),out=[];
+  gearAlerts(A).forEach(g=>out.push(esc(g.n)+(g.left<=0?' is past its '+fd(GEAR[g.n].limit,0)+' '+uu()+' limit. Time for a replacement.':' is at '+Math.round(g.p*100)+'% of its limit. About '+fd(g.left,0)+' '+uu()+' left.')));
+  if(GOALS.w>0){const d=periodDone(A).w;out.push('Weekly goal: '+fd(d,1)+' of '+fd(GOALS.w,0)+' '+uu()+(d>=GOALS.w?'. Reached.':'. '+fd(GOALS.w-d,1)+' '+uu()+' to go.'))}
+  return out.length?out.map(t=>'<p>'+t+'</p>').join(''):'<p>No alerts. Gear warnings and your weekly goal show up here.</p>';
+}
+function openPop(k){
+  const p=$('hPop');
+  if(!p.hidden&&p.dataset.k===k){closePop();return}
+  closePop();p.dataset.k=k;
+  p.innerHTML=k==='add'?'<button type="button" data-add="rec">Record an activity</button><button type="button" data-add="gpx">Import a GPX file</button><button type="button" data-add="export">Load my Strava export</button>':alertsHtml();
+  p.hidden=false;$(k==='add'?'hAdd':'hBell').setAttribute('aria-expanded','true');
+}
+$('hAdd').addEventListener('click',()=>openPop('add'));
+$('hBell').addEventListener('click',()=>openPop('bell'));
+$('hPop').addEventListener('click',e=>{
+  const x=e.target.closest('[data-add]');if(!x)return;closePop();
+  if(x.dataset.add==='rec')showTab('rec');else if(x.dataset.add==='gpx')importGpx();else loadExport();
+});
+document.addEventListener('click',e=>{if(!e.target.closest('#hPop,#hAdd,#hBell'))closePop()});
 
 /* ---------- GPS maths shared by the detail page and records ---------- */
 function hav(a,b){const R=6371000,t=Math.PI/180,dl=(b[0]-a[0])*t,dn=(b[1]-a[1])*t,x=Math.sin(dl/2)**2+Math.cos(a[0]*t)*Math.cos(b[0]*t)*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.min(1,Math.sqrt(x)))}
@@ -494,32 +521,42 @@ function tickMusic(){
   if(!AND||!AND.musicNow){np.innerHTML='<b>Music</b><span>Music controls need the 6 Mile app.</span>';return}
   let m={ok:false};try{m=JSON.parse(AND.musicNow())}catch(_){}
   const on=!!(m.ok&&m.playing);
-  np.innerHTML=on?'<b>Music is playing</b><span>Use the buttons to skip or pause. They work with any music app.</span>':'<b>Nothing playing</b><span>Start a song in Echo Music or another music app, then control it from here.</span>';
+  np.innerHTML=on?'<b>Music is playing</b><span>Use the buttons to skip or pause. They work with any music app.</span>':'<b>Nothing playing</b><span>Start a song in any music app, then control it from here.</span>';
   $('mPlay').querySelector('svg').innerHTML=on?'<path d="M8 5v14M16 5v14" style="stroke-width:3.4"/>':'<path d="M8 5.5v13l11-6.5z"/>';
 }
 const mkey=k=>{let ok=false;try{ok=!!(AND&&AND.musicKey&&AND.musicKey(k))}catch(_){}if(!ok)toast('Music controls need the 6 Mile app.');setTimeout(tickMusic,700)};
 $('mPrev').addEventListener('click',()=>mkey('prev'));
 $('mPlay').addEventListener('click',()=>mkey('play_pause'));
 $('mNext').addEventListener('click',()=>mkey('next'));
-$('mEcho').addEventListener('click',()=>{let ok=false;try{ok=!!(AND&&AND.musicOpenEcho&&AND.musicOpenEcho())}catch(_){}if(!ok)toast('Could not open a music app. Is Echo Music installed?',4200)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tickRec(true);if(TAB==='rec')tickMusic()}});
 
 /* ---------- You ---------- */
-const YSUBS=[['records','Records'],['goals','Goals'],['gear','Gear'],['log','Log'],['data','Data']];
+const YSUBS=[['story','Story'],['coach','Coach'],['records','Records'],['goals','Goals'],['gear','Gear'],['log','Log']];
 let RSEL=null,LOGDAY=null;
 const MONF=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const dnDate=dn=>{const d=new Date(dn*864e5);return new Date(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate())};
 const shortDay=dn=>dnDate(dn).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
 function emptyYou(){return '<section class="card empty-card"><h3>Nothing to show yet</h3><p class="note">Record an activity or load your Strava export and this page fills in.</p><button class="btn big" type="button" data-go="rec"><span class="l1">Record an activity</span></button><button class="btn big ghost" type="button" data-go="load"><span class="l1">Load my Strava export</span></button></section>'}
 function renderYou(){
-  const A=uacts();
-  $('youTag').textContent=A.length?num(A.length)+' activities on this phone':'Records, goals, gear and your training log.';
-  const tabs=$('youTabs');tabs.innerHTML='';
-  YSUBS.forEach(([k,l])=>tabs.appendChild(chip(l,k===youSub,()=>{youSub=k;renderYou();animateIn('you')})));
-  placeSource();$('slotYou').hidden=youSub!=='data';
-  const b=$('youBody');b.hidden=false;
-  ({records:recordsHtml,goals:goalsHtml,gear:gearHtml,log:logHtml,data:dataHtml})[youSub](A,b);
+  const A=uacts(),set=youSub==='settings';
+  $('youTag').textContent=set?'Settings':A.length?num(A.length)+' activities on this phone':'Story, coach, records and your training log.';
+  const tabs=$('youTabs'),at=tabs.scrollLeft;tabs.innerHTML='';
+  YSUBS.forEach(([k,l])=>tabs.appendChild(chip(l,k===youSub,()=>showYou(k))));
+  tabs.scrollLeft=at;
+  $('youGear').setAttribute('aria-pressed',String(set));
+  const b=$('youBody');
+  $('secStory').hidden=youSub!=='story';$('secCoach').hidden=youSub!=='coach';
+  b.hidden=youSub==='story'||youSub==='coach';
+  /* once an export is loaded, changing it belongs in Settings */
+  $('source').classList.toggle('loaded',!S.sample);
+  if(youSub==='story')updateCount();
+  else if(youSub==='coach')renderCoach();
+  else({records:recordsHtml,goals:goalsHtml,gear:gearHtml,log:logHtml,settings:settingsHtml})[youSub](A,b);
 }
+$('youGear').addEventListener('click',()=>{
+  if(youSub==='settings'){showYou(youBack);return}
+  youBack=youSub;showYou('settings');
+});
 function recRow(label,value,sub,key){return '<button class="rec" type="button"'+(key?' data-open="'+esc(key)+'"':' disabled')+'><span class="t">'+esc(label)+'</span><b>'+value+'</b><span>'+esc(sub||'')+'</span></button>'}
 function groupBest(L,keyFn){const m={};L.forEach(a=>{const k=keyFn(a);m[k]=(m[k]||0)+a.dist});let bk=null;Object.keys(m).forEach(k=>{if(bk==null||m[k]>m[bk])bk=k});return bk==null?null:{k:bk,v:m[bk]}}
 function recordsHtml(A,b){
@@ -594,7 +631,7 @@ function logHtml(A,b){
   let cells='';
   for(let c=0;c<26;c++)for(let r=0;r<7;r++){const dn=first+c*7+r,fut=dn>t;cells+='<i class="l'+lvl(by[dn])+(LOGDAY===dn?' sel':'')+'" data-day="'+dn+'"'+(fut?' style="visibility:hidden"':'')+' title="'+esc(shortDay(dn))+'"></i>'}
   let h='<section class="card"><h3>Last 26 weeks</h3><div class="hm" role="img" aria-label="Calendar of your activity over the last 26 weeks">'+cells+'</div><p class="note">'+(LOGDAY!=null?esc(shortDay(LOGDAY))+': '+((by[LOGDAY]||[]).length||'no')+' '+((by[LOGDAY]||[]).length===1?'activity':'activities')+'.':'Darker squares are bigger days. Tap one to see it.')+'</p></section>';
-  if(LOGDAY!=null&&(by[LOGDAY]||[]).length)h+='<div class="stack">'+by[LOGDAY].map(actCard).join('')+'</div>';
+  if(LOGDAY!=null&&(by[LOGDAY]||[]).length)h+='<div>'+by[LOGDAY].map(actCard).join('')+'</div>';
   const wk=[];for(let i=11;i>=0;i--){const s=ws-i*7;wk.push({s,v:sumD(inWeek(A,s))})}
   const mx=Math.max(1,...wk.map(w=>w.v)),W=400,H=150,bw=W/12;
   h+='<section class="card"><h3>Weekly distance</h3><svg class="chart" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Distance for each of the last 12 weeks">'
@@ -604,15 +641,27 @@ function logHtml(A,b){
     +'</svg><p class="note">Distance in '+uu()+' per week. Weeks start on Monday.</p></section>';
   const mo=[];const n=new Date();for(let i=5;i>=0;i--){const d=new Date(n.getFullYear(),n.getMonth()-i,1),L=A.filter(a=>a.y===d.getFullYear()&&a.m===d.getMonth());mo.push('<button class="rec" type="button" disabled><span class="t">'+MONF[d.getMonth()]+' '+d.getFullYear()+'</span><b>'+fd(sumD(L),0)+' '+uu()+'</b><span>'+L.length+' '+(L.length===1?'activity':'activities')+', '+durTxt(sumT(L))+'</span></button>')}
   h+='<section class="card flat"><h3>Month by month</h3><div>'+mo.reverse().join('')+'</div></section>';
+  h+='<div class="feedh"><h2>All activities</h2><span class="note">'+num(A.length)+' in total</span></div><div id="allActs">'+A.slice(0,feedN).map(actCard).join('')+'</div>';
+  if(A.length>feedN)h+='<button class="btn ghost big" type="button" data-more="1"><span class="l1">Show more</span></button>';
   b.innerHTML=h;
 }
-function dataHtml(A,b){
+let armed='',armT=0;   /* destructive buttons ask for a second tap */
+function confirmTap(k){
+  if(armed===k){armed='';clearTimeout(armT);return true}
+  armed=k;clearTimeout(armT);armT=setTimeout(()=>{armed='';if(TAB==='you')renderYou()},4000);return false;
+}
+function settingsHtml(A,b){
   const imp=S.sample?0:S.base.length;
-  let h='<section class="card"><h3>Your data</h3><p>'+num(imp)+' '+(imp===1?'activity':'activities')+' from your Strava export.<br>'+num(R.list.length)+' recorded or imported as GPX on this phone.</p></section>';
+  let h='<section class="card"><h3>Strava export</h3><p class="note">'+(imp?num(imp)+' activities from your export are saved on this phone.':'No export is loaded.')+' '+(R.list.length?num(R.list.length)+' recorded or imported as GPX here.':'')+'</p><div class="btnrow"><button class="btn" type="button" data-go="load"><span class="l1">'+(imp?'Change export':'Load export')+'</span></button>'+(imp?'<button class="btn ghost" type="button" data-unload="1"><span class="l1">'+(armed==='unload'?'Tap again to unload':'Unload')+'</span></button>':'')+'</div>'+(imp?'<p class="note">Unloading removes the export from 6 Mile. Your recordings and the zip on your phone stay.</p>':'')+'</section>';
+  h+=modelSettingsHtml();
+  h+='<section class="card"><h3>Import a GPX file</h3><p class="note">Add a track from a watch or another app. It becomes an activity with a route you can send to Strava.</p><div class="btnrow"><button class="btn ghost" type="button" data-importgpx="1"><span class="l1">Import a GPX file</span></button></div></section>';
   h+='<section class="card"><h3>Units</h3><div class="chips" role="group" aria-label="Units">'+['km','mi'].map(u=>'<button type="button" class="chip" data-unit="'+u+'" aria-pressed="'+(S.unit===u)+'">'+(u==='km'?'Kilometers':'Miles')+'</button>').join('')+'</div></section>';
   h+='<section class="card"><h3>Street map</h3><div class="chips" role="group" aria-label="Street map">'+[['on','On'],['off','Off']].map(m=>'<button type="button" class="chip" data-map="'+m[0]+'" aria-pressed="'+((mapOn()?'on':'off')===m[0])+'">'+m[1]+'</button>').join('')+'</div><p class="note">Maps load from OpenStreetMap over the internet. They only show the area around your route, and OpenStreetMap can see roughly where that is. Turn this off to draw routes as plain lines. Map data \u00A9 OpenStreetMap contributors.</p></section>';
-  h+='<section class="card"><h3>Import a GPX file</h3><p class="note">Add a track from a watch or another app. It becomes an activity with a route you can send to Strava.</p><button class="btn ghost" type="button" data-importgpx="1"><span class="l1">Import a GPX file</span></button></section>';
   b.innerHTML=h;
+}
+function unloadExport(){
+  try{if(AND&&AND.clearSaved)AND.clearSaved()}catch(_){}
+  S.chal=[];setActs(sampleActs(),true);toast('Export unloaded.');
 }
 const youBody=$('youBody');
 youBody.addEventListener('click',e=>{
@@ -620,6 +669,9 @@ youBody.addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){openDetail(o.dataset.open);return}
   const rt=e.target.closest('[data-rt]');if(rt){RSEL=rt.dataset.rt;renderYou();return}
   const dy=e.target.closest('[data-day]');if(dy){const d=+dy.dataset.day;LOGDAY=LOGDAY===d?null:d;renderYou();return}
+  if(e.target.closest('[data-more]')){feedN+=25;renderYou();return}
+  if(e.target.closest('[data-unload]')){if(confirmTap('unload'))unloadExport();else renderYou();return}
+  if(e.target.closest('[data-mdl]')){modelSettingsClick(e.target.closest('[data-mdl]').dataset.mdl);return}
   const u=e.target.closest('[data-unit]');if(u){$(u.dataset.unit==='mi'?'uMi':'uKm').click();return}
   const mp=e.target.closest('[data-map]');if(mp){try{store.set(MAPK,mp.dataset.map)}catch(_){}renderYou();return}
   if(e.target.closest('[data-importgpx]')){importGpx();return}
@@ -641,7 +693,9 @@ youBody.addEventListener('change',e=>{
 window.onBackKey=function(){
   if(view.classList.contains('on')){window.closeViewer&&window.closeViewer();return true}
   if(DET){closeDetail();return true}
-  if(TAB==='coach'&&CS.editing&&coachPlan()){CS.editing=false;renderCoach();return true}
+  if(!$('hPop').hidden){closePop();return true}
+  if(onCoach()&&CS.editing&&coachPlan()){CS.editing=false;renderCoach();return true}
+  if(TAB==='you'&&youSub==='settings'){showYou(youBack);return true}
   if(TAB!=='home'){showTab('home');return true}
   return false;
 };
